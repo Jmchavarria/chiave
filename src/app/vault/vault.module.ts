@@ -11,6 +11,12 @@ import { FindTrashVaultsHandler } from './application/queries/find-trash-vaults/
 import { CqrsModule } from '@nestjs/cqrs';
 import { AuthModule } from '../auth/auth.module';
 import { UsersModule } from '../users/users.module';
+import { FindVaultByIdHandler } from './application/queries/find-vault-by-id/find-vault-by-id.handler';
+import { FindVaultByUserIdHandler } from './application/queries/find-vault-by-user-id/find-vault-by-user-id.handler';
+import { CreateVaultHandler } from './application/commands/create-vault/create-vault.handler';
+import { EncryptionPort } from './domain/ports/encryption-repository.port';
+import { EncryptionAdapter } from './infrastructure/persistence/encryption.adapter';
+import { UpdateVaultHandler } from './application/commands/update-vault/update-vault.handler';
 
 @Module({
   imports: [TypeOrmModule.forFeature([VaultItemsOrmEntity]), CqrsModule, AuthModule, UsersModule],
@@ -20,10 +26,18 @@ import { UsersModule } from '../users/users.module';
       provide: VaultRepositoryPort,
       useClass: TypeOrmVaultRepository,
     },
+    {
+      provide: EncryptionPort,
+      useClass: EncryptionAdapter,
+    },
+    CreateVaultHandler,
+    FindVaultByUserIdHandler,
+    FindVaultByIdHandler,
     SoftDeleteVaultHandler,
     RestoreVaultHandler,
     DeleteVaultHandler,
     FindTrashVaultsHandler,
+    UpdateVaultHandler,
   ],
   exports: [VaultRepositoryPort, TypeOrmModule],
 })

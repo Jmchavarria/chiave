@@ -19,8 +19,6 @@ export interface LoginUserResult {
   };
 }
 
-const hashToken = (token: string): string => createHash('sha256').update(token).digest('hex');
-
 @CommandHandler(LoginUserCommand)
 export class LoginUserHandler implements ICommandHandler<LoginUserCommand, LoginUserResult> {
   constructor(
@@ -64,7 +62,7 @@ export class LoginUserHandler implements ICommandHandler<LoginUserCommand, Login
     await this.refreshTokenRepository.create({
       userId: user.id,
       jti,
-      tokenHash: hashToken(refreshToken),
+      tokenHash: createHash('sha256').update(refreshToken).digest('hex'),
       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       revokedAt: null,
     });

@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
 import { JwtModule, JwtService } from '@nestjs/jwt';
@@ -27,7 +27,7 @@ import { JwtStrategy } from './infrastructure/strategies/jwt.strategy';
   imports: [
     ConfigModule,
     CqrsModule,
-    UsersModule,
+    forwardRef(() => UsersModule),
     CommonModule,
     TypeOrmModule.forFeature([RefreshTokenOrmEntity, EmailVerificationTokenOrmEntity]),
     PassportModule.register({ defaultStrategy: 'jwt' }),

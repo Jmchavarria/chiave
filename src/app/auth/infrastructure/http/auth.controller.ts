@@ -7,6 +7,8 @@ import {
   Post,
   Query,
   Req,
+  Res,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
@@ -20,18 +22,13 @@ import { RefreshTokensResult } from '../../application/commands/refresh-token/re
 import { GetCurrentUserQuery } from '../../application/queries/get-current-user.ts/get-current-user.query';
 import { UserDE } from '../../../users/domain/entities/user.domain-entity';
 import { verifyAndActivateUserCommand } from '../../application/commands/verify-and-activate-user/verify-and-activate-user.command';
-
+import type { Response } from 'express';
 interface AuthenticatedRequest {
   user: {
     sub: number;
     email: string;
   };
 }
-
-interface RefreshTokenHttpDto {
-  refreshToken: string;
-}
-
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -41,24 +38,93 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  login(@Body() body: LoginHttpDto): Promise<LoginUserResult> {
-    return this.commandBus.execute<LoginUserCommand, LoginUserResult>(
+  async login(
+    @Body() body: LoginHttpDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<{
+    accessToken: string;
+    user: { id: number; name: string; email: string };
+  }> {
+    const result = await this.commandBus.execute<LoginUserCommand, LoginUserResult>(
       new LoginUserCommand(body.email, body.password),
     );
+
+    const {
+      authSession: { accessToken, refreshToken },
+      user,
+    } = result;
+
+    response.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/api/auth/refresh',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    return {
+      accessToken,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+      },
+    };
   }
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
-  refresh(@Body() body: RefreshTokenHttpDto): Promise<RefreshTokensResult> {
-    return this.commandBus.execute<RefreshTokensCommand, RefreshTokensResult>(
-      new RefreshTokensCommand(body.refreshToken),
+  async refresh(
+    @Req() req: Request & { cookies: { refreshToken?: string } },
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<{ accessToken: string }> {
+    const refreshToken = req.cookies?.refreshToken;
+
+    if (!refreshToken) {
+      throw new UnauthorizedException('Refresh token not found in cookies');
+    }
+
+    const result = await this.commandBus.execute<RefreshTokensCommand, RefreshTokensResult>(
+      new RefreshTokensCommand(refreshToken),
     );
+
+    const { accessToken, refreshToken: nextRefreshToken } = result;
+
+    response.cookie('refreshToken', nextRefreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/api/auth/refresh',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    return {
+      accessToken,
+    };
   }
 
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async logout(@Body() body: RefreshTokenHttpDto): Promise<void> {
-    await this.commandBus.execute(new LogoutUserCommand(body.refreshToken));
+  async logout(
+    @Req() req: Request & { cookies: { refreshToken?: string } },
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
+    const refreshToken = req.cookies?.refreshToken;
+
+    if (refreshToken) {
+      try {
+        await this.commandBus.execute(new LogoutUserCommand(refreshToken));
+      } catch (error) {
+        console.error('No se pudo revocar el token en la BD durante el logout:', error);
+      }
+    }
+
+    response.clearCookie('refreshToken', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/api/auth/refresh',
+    });
   }
 
   @Get('me')

@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import type { Repository } from 'typeorm';
 import { UserRepositoryPort } from '../../domain/ports/user-repository.port';
 import { UserDE } from '../../domain/entities/user.domain-entity';
 import { UserOrmEntity } from './user.orm-entity';
 import { UserMapper } from '../mappers/user.mapper';
+import type { Repository } from 'typeorm';
 
 @Injectable()
 export class TypeOrmUserRepository implements UserRepositoryPort {
@@ -46,5 +46,9 @@ export class TypeOrmUserRepository implements UserRepositoryPort {
     });
 
     return user ? UserMapper.toReconstituite(user) : null;
+  }
+
+  async delete(userId: number): Promise<void> {
+    await this.repository.delete({ id: userId });
   }
 }

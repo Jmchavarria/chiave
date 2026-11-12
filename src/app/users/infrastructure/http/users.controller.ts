@@ -21,6 +21,7 @@ import { CurrentUser } from '../../../auth/decorators/curren-user.decorator';
 import { DeleteUserCommand } from '../../application/commands/delete-user/delete-user.command';
 import type { Response } from 'express';
 import { Public } from '../../../auth/decorators/public.decorator';
+import { DeleteUserHttDto } from './dto/delete-user.http-dto';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -49,8 +50,9 @@ export class UsersController {
   async deleteAccount(
     @CurrentUser('sub') userId: number,
     @Res({ passthrough: true }) response: Response,
+    @Body() input: DeleteUserHttDto,
   ) {
-    await this.commandBus.execute(new DeleteUserCommand(userId));
+    await this.commandBus.execute(new DeleteUserCommand(userId, input.password));
 
     response.clearCookie('refreshToken', {
       httpOnly: true,

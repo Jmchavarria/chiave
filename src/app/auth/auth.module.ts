@@ -1,7 +1,7 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
-import { JwtModule, JwtService } from '@nestjs/jwt';
+import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CommonModule } from '../../common/common.module';
@@ -52,7 +52,6 @@ import { JwtStrategy } from './infrastructure/strategies/jwt.strategy';
     TypeOrmRefreshTokenRepository,
     CreateEmailVerificationTokenHandler,
     VerifyAndActivateUserHandler,
-    JwtService,
     {
       provide: EmailVerificationTokenPort,
       useClass: TypeOrmEmailVerificationTokenRepository,

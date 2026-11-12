@@ -23,12 +23,8 @@ import { GetCurrentUserQuery } from '../../application/queries/get-current-user.
 import { UserDE } from '../../../users/domain/entities/user.domain-entity';
 import { verifyAndActivateUserCommand } from '../../application/commands/verify-and-activate-user/verify-and-activate-user.command';
 import type { Response } from 'express';
-interface AuthenticatedRequest {
-  user: {
-    sub: number;
-    email: string;
-  };
-}
+import { CurrentUser } from '../../decorators/curren-user.decorator';
+
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -58,7 +54,7 @@ export class AuthController {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
-      path: '/api/auth/refresh',
+      path: '/',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -94,7 +90,7 @@ export class AuthController {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
-      path: '/api/auth/refresh',
+      path: '/',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -123,16 +119,14 @@ export class AuthController {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
-      path: '/api/auth/refresh',
+      path: '/',
     });
   }
 
   @Get('me')
   @UseGuards(JwtAuthGuard)
-  getCurrentUser(@Req() request: AuthenticatedRequest): Promise<UserDE> {
-    return this.queryBus.execute<GetCurrentUserQuery, UserDE>(
-      new GetCurrentUserQuery(request.user.sub),
-    );
+  getCurrentUser(@CurrentUser('sub') userId: number): Promise<UserDE> {
+    return this.queryBus.execute<GetCurrentUserQuery, UserDE>(new GetCurrentUserQuery(userId));
   }
 
   @Post('verify-email')

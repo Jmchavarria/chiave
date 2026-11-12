@@ -25,39 +25,45 @@ export class JwtAuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const authorization = request.headers.authorization;
+
+    // 1. Verificar si la ruta es pública
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
-      context.getHandler(), // Revisa el método específico (ej: create o deleteAccount)
-      context.getClass(), // Revisa si está a nivel de toda la clase (el controlador)
+      context.getHandler(),
+      context.getClass(),
     ]);
 
-    // 2. Si es público, dejamos pasar la petición sin validar token
     if (isPublic) {
       return true;
     }
-    if (!authorization?.startsWith('Bearer')) {
+
+    // 2. Extracción robusta del Bearer token (soporta espacios múltiples o variaciones)
+    if (!authorization?.toLowerCase().startsWith('bearer ')) {
       throw new UnauthorizedException('Token not provided');
     }
 
-    const token = authorization.slice(7);
+    const token = authorization.replace(/^bearer\s+/i, '').trim();
 
     let payload: JwtPayload;
 
     try {
+      // 3. Verificación del token
       payload = await this.jwtService.verifyAsync<JwtPayload>(token);
     } catch {
       throw new UnauthorizedException('Invalid or expired token');
     }
 
+    // 4. Validación estricta del payload (¡Corregido el error de precedencia con los paréntesis!)
     if (
       !payload ||
       !Number.isInteger(payload.sub) ||
-      payload.sub <= 0 ||
+      payload.sub <= 0 || // <--- CORREGIDO: Se quitó el "!" antes de payload.sub
       typeof payload.email !== 'string' ||
       payload.email.length === 0
     ) {
       throw new UnauthorizedException('Invalid token');
     }
 
+    // 5. Inyectamos el usuario en la petición
     request.user = {
       sub: payload.sub,
       email: payload.email,

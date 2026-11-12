@@ -36,6 +36,11 @@ export class FolderController {
     private readonly queryBus: QueryBus,
   ) {}
 
+  @Get('by-user')
+  async findByUser(@CurrentUser('sub') userId: number): Promise<FolderDE[]> {
+    return this.queryBus.execute(new FindFoldersByUserQuery(userId));
+  }
+
   @Post()
   async create(
     @CurrentUser('sub') userId: number,
@@ -59,11 +64,6 @@ export class FolderController {
     @Param('id', ParseIntPipe) id: number,
   ): Promise<VaultDE | null> {
     return this.queryBus.execute(new FindFolderByIdQuery(id, userId));
-  }
-
-  @Get()
-  async findByUser(@CurrentUser('sub') userId: number): Promise<FolderDE[]> {
-    return this.queryBus.execute(new FindFoldersByUserQuery(userId));
   }
 
   @Get('archived')

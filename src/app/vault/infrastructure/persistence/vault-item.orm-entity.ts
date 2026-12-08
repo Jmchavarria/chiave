@@ -6,6 +6,7 @@ import {
   UpdateDateColumn,
   JoinColumn,
   ManyToOne,
+  DeleteDateColumn,
 } from 'typeorm';
 import { VaultItemEnumType } from '../../types/vault-item-type.enum';
 import { UserOrmEntity } from '../../../users/infrastructure/persistence/user.orm-entity';
@@ -29,9 +30,6 @@ export class VaultItemsOrmEntity {
 
   @Column({ type: 'boolean', default: false, name: 'is_archived' })
   isArchived: boolean;
-
-  @Column({ type: 'boolean', default: false, name: 'is_deleted' })
-  isDeleted: boolean;
 
   // ==========================================
   // CAMPOS COMUNES
@@ -160,4 +158,7 @@ export class VaultItemsOrmEntity {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @DeleteDateColumn({ name: 'deleted_at', nullable: true })
+  deletedAt?: Date;
 }

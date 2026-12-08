@@ -28,6 +28,8 @@ import { FindArchivedVaultsQuery } from '../../application/queries/find-archived
 import { ArchiveVaultCommand } from '../../application/commands/archive-vault/archive-vault.command';
 import { UnarchiveVaultCommand } from '../../application/commands/unarchive-vault/unarchive-vault.command';
 import { FindTrashVaultsQuery } from '../../application/queries/find-trash-vaults/find-trash-vaults.query';
+import { SoftDeleteVaultCommand } from '../../application/commands/soft-delete-vault/soft-delete-vault.command';
+import { RestoreVaultCommand } from '../../application/commands/restore-vault/restore-vault.command';
 
 @UseGuards(JwtAuthGuard)
 @Controller('vault')
@@ -78,7 +80,7 @@ export class VaultController {
     return this.queryBus.execute(new FindArchivedVaultsQuery(userId));
   }
 
-  @Patch(':id/archive')
+  @Patch('archive/:id')
   async archive(
     @CurrentUser('sub') userId: number,
     @Param('id', ParseIntPipe) id: number,
@@ -86,7 +88,7 @@ export class VaultController {
     return this.commandBus.execute(new ArchiveVaultCommand(id, userId));
   }
 
-  @Patch(':id/unarchive')
+  @Patch('unarchive/:id')
   async unarchive(
     @CurrentUser('sub') userId: number,
     @Param('id', ParseIntPipe) id: number,
@@ -97,6 +99,22 @@ export class VaultController {
   @Get('trash')
   async findTrash(@CurrentUser('sub') userId: number): Promise<VaultDE[]> {
     return this.queryBus.execute(new FindTrashVaultsQuery(userId));
+  }
+
+  @Patch('restore/:id')
+  async restore(
+    @CurrentUser('sub') userId: number,
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<void> {
+    return this.commandBus.execute(new RestoreVaultCommand(id, userId));
+  }
+
+  @Delete('soft-delete/:id')
+  async softDelete(
+    @CurrentUser('sub') userId: number,
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<void> {
+    return this.commandBus.execute(new SoftDeleteVaultCommand(id, userId));
   }
 
   @Delete(':id')

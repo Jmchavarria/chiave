@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 import { FolderRepositoryPort } from '../../domain/ports/folder-repository.port';
 import { FolderOrmEntity } from './folder.orm-entity';
 import { FolderDE } from '../../domain/entities/folder.domain-entity';
@@ -52,10 +52,11 @@ export class TypeOrmfolderRepository implements FolderRepositoryPort {
     const ormEntities = await this.repository.find({
       where: {
         userId,
-        isDeleted: true,
+        deletedAt: Not(IsNull()),
       },
+      withDeleted: true,
       order: {
-        updatedAt: 'DESC',
+        deletedAt: 'DESC',
       },
     });
 
@@ -63,22 +64,16 @@ export class TypeOrmfolderRepository implements FolderRepositoryPort {
   }
 
   async softDeleteByFolderIdCascading(folderId: number, userId: number): Promise<void> {
-    await this.repository.update(
-      { id: folderId, userId },
-      { isDeleted: true, isArchived: false, updatedAt: new Date() },
-    );
+    await this.repository.update({ id: folderId, userId }, { isArchived: false });
+    await this.repository.softDelete({ id: folderId, userId });
 
-    await this.vaultOrmRepository.update(
-      { folderId, userId },
-      { isDeleted: true, isArchived: false, updatedAt: new Date() },
-    );
+    await this.vaultOrmRepository.update({ folderId, userId }, { isArchived: false });
+    await this.vaultOrmRepository.softDelete({ folderId, userId });
   }
 
   async restoreByFolderIdCascading(folderId: number, userId: number): Promise<void> {
-    await this.vaultOrmRepository.update(
-      { folderId, userId },
-      { isDeleted: false, updatedAt: new Date() },
-    );
+    await this.repository.restore({ id: folderId, userId });
+    await this.vaultOrmRepository.restore({ folderId, userId });
   }
 
   async delete(id: number): Promise<void> {

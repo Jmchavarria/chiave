@@ -5,7 +5,6 @@ export class VaultMapper {
   static toDomain(vault: VaultItemsOrmEntity): VaultDE {
     return VaultDE.reconstituite({
       id: vault.id,
-      isDeleted: vault.isDeleted,
       userId: vault.userId,
       folderId: vault.folderId,
       type: vault.type,
@@ -46,6 +45,7 @@ export class VaultMapper {
       isArchived: vault.isArchived,
       createdAt: vault.createdAt,
       updatedAt: vault.updatedAt,
+      deletedAt: vault.deletedAt,
     });
   }
 }

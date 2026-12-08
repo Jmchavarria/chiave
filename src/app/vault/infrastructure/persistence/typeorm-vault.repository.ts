@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import type { Repository } from 'typeorm';
+import { IsNull, Not, type Repository } from 'typeorm';
 import { VaultItemsOrmEntity } from './vault-item.orm-entity';
 import { VaultDE } from '../../domain/entities/vault.domain-entity';
 import { VaultMapper } from '../mappers/vault.mapper';
@@ -59,6 +59,7 @@ export class TypeOrmVaultRepository implements VaultRepositoryPort {
       publicKey: input.publicKey,
       privateKey: input.privateKey,
       fingerPrint: input.fingerPrint,
+      isArchived: input.isArchived,
     });
 
     const savedEntity = await this.repository.save(vault);
@@ -135,7 +136,7 @@ export class TypeOrmVaultRepository implements VaultRepositoryPort {
 
   async findTrashByUserId(userId: number): Promise<VaultDE[]> {
     const ormEntities = await this.repository.find({
-      where: { userId, isDeleted: true },
+      where: { userId, deletedAt: Not(IsNull()) },
       order: { updatedAt: 'DESC' },
     });
     return ormEntities.map((entity) => VaultMapper.toDomain(entity));

@@ -66,5 +66,7 @@ export abstract class VaultRepositoryPort {
   abstract archiveByFolderId(folderId: number, userId: number): Promise<void>;
   abstract unarchiveByFolderId(folderId: number, userId: number): Promise<void>;
   abstract findTrashByUserId(userId: number): Promise<VaultDE[]>;
+
+  // delete pemanent
   abstract delete(id: number): Promise<void>;
 }

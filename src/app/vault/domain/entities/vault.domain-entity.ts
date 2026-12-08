@@ -51,9 +51,9 @@ export class VaultDE implements IVaultItems {
   public fingerPrint?: string;
 
   public isArchived?: boolean;
-  public isDeleted!: boolean;
   public createdAt!: Date;
   public updatedAt!: Date;
+  public deletedAt?: Date | null;
 
   private constructor(attributes: Partial<IVaultItems>) {
     Object.assign(this, attributes);
@@ -104,7 +104,6 @@ export class VaultDE implements IVaultItems {
       title: props.title.trim(),
       isFavorite: props.isFavorite ?? false,
       isArchived: false,
-      isDeleted: false,
       createdAt: now,
       updatedAt: now,
     });
@@ -113,6 +112,7 @@ export class VaultDE implements IVaultItems {
   public archive(userId: number): void {
     this.validateOwner(userId, 'archive');
     this.isArchived = true;
+    this.deletedAt = undefined;
     this.updatedAt = new Date();
   }
 
@@ -124,17 +124,16 @@ export class VaultDE implements IVaultItems {
 
   public softDelete(userId: number): void {
     this.validateOwner(userId, 'delete');
-    this.isDeleted = true;
     this.isArchived = false;
+    this.deletedAt = new Date();
     this.updatedAt = new Date();
   }
 
   public restore(userId: number): void {
     this.validateOwner(userId, 'restore');
-    this.isDeleted = false;
+    this.deletedAt = undefined;
     this.updatedAt = new Date();
   }
-
   public update(props: UpdateVaultProps, requesterUserId: number): void {
     this.validateOwner(requesterUserId, 'update');
 

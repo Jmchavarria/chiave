@@ -1,5 +1,5 @@
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { forwardRef, Inject, Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { UserRepositoryPort } from './domain/ports/user-repository.port';
 import { TypeOrmUserRepository } from './infrastructure/persistence/typeorm-user.repository';

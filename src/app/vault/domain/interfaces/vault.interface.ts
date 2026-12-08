@@ -49,4 +49,5 @@ export interface IVaultItems {
   isArchived?: boolean;
   createdAt: Date;
   updatedAt: Date;
+  deletedAt?: Date | null;
 }

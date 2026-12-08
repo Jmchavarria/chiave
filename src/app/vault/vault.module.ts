@@ -17,6 +17,9 @@ import { CreateVaultHandler } from './application/commands/create-vault/create-v
 import { EncryptionPort } from './domain/ports/encryption-repository.port';
 import { EncryptionAdapter } from './infrastructure/persistence/encryption.adapter';
 import { UpdateVaultHandler } from './application/commands/update-vault/update-vault.handler';
+import { FindArchivedVaultsHandler } from './application/queries/find-archived-vaults/find-archived-vaults.handler';
+import { ArchiveVaultHandler } from './application/commands/archive-vault/archive-vault.handler';
+import { UnarchiveVaultHandler } from './application/commands/unarchive-vault/unarchive-vault.handler';
 
 @Module({
   imports: [TypeOrmModule.forFeature([VaultItemsOrmEntity]), CqrsModule, AuthModule, UsersModule],
@@ -38,6 +41,9 @@ import { UpdateVaultHandler } from './application/commands/update-vault/update-v
     DeleteVaultHandler,
     FindTrashVaultsHandler,
     UpdateVaultHandler,
+    FindArchivedVaultsHandler,
+    ArchiveVaultHandler,
+    UnarchiveVaultHandler,
   ],
   exports: [VaultRepositoryPort, TypeOrmModule],
 })

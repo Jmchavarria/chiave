@@ -3,9 +3,10 @@ import { CreateUserCommand } from './create-user.command';
 import { UserDE } from '../../../domain/entities/user.domain-entity';
 import { UserRepositoryPort } from '../../../domain/ports/user-repository.port';
 import { PasswordHasherPort } from '../../../domain/ports/password-hasher.port';
-import { CreateEmailVerificationTokenCommand } from '../../../../auth/application/commands/create-email-verification-token/create-email-verification-token.command';
 import { CustomError } from '../../../../../common/errors/custom.error';
 import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { CreateVerificationTokenCommand } from '../../../../verification-token/application/commands/create-verification-token/create-verification-token.command';
+import { VerificationTokenPurposeEnum } from '../../../../verification-token/domain/enums/verification-token-purpose.enum';
 
 @CommandHandler(CreateUserCommand)
 export class CreateUserHandler implements ICommandHandler<CreateUserCommand, UserDE> {
@@ -38,7 +39,12 @@ export class CreateUserHandler implements ICommandHandler<CreateUserCommand, Use
     const savedUser = await this.repository.save(user);
 
     await this.commandBus.execute(
-      new CreateEmailVerificationTokenCommand(savedUser.id, savedUser.email, savedUser.name),
+      new CreateVerificationTokenCommand(
+        savedUser.id,
+        VerificationTokenPurposeEnum.EMAIL_VERIFICATION,
+        savedUser.email,
+        savedUser.name,
+      ),
     );
 
     return savedUser;

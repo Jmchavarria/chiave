@@ -6,6 +6,9 @@ import { UserRepositoryPort } from '../../../../users/domain/ports/user-reposito
 import { PasswordHasherPort } from '../../../../users/domain/ports/password-hasher.port';
 import { TokenServicePort } from '../../../domain/ports/token-service.port';
 import { RefreshTokenRepositoryPort } from '../../../domain/ports/refresh-token-repository.port';
+import { QueryBus } from '@nestjs/cqrs';
+import { GetUserByEmailQuery } from '../../../../users/application/queries/find-user-by-email/find-user-by-email.query';
+import { UserDE } from '../../../../users/domain/entities/user.domain-entity';
 
 export interface LoginUserResult {
   user: {
@@ -22,14 +25,16 @@ export interface LoginUserResult {
 @CommandHandler(LoginUserCommand)
 export class LoginUserHandler implements ICommandHandler<LoginUserCommand, LoginUserResult> {
   constructor(
-    private readonly userRepository: UserRepositoryPort,
     private readonly passwordHasher: PasswordHasherPort,
     private readonly tokenService: TokenServicePort,
+    private readonly queryBus: QueryBus,
     private readonly refreshTokenRepository: RefreshTokenRepositoryPort,
   ) {}
 
   async execute(command: LoginUserCommand): Promise<LoginUserResult> {
-    const user = await this.userRepository.findByEmail(command.email);
+    const user = await this.queryBus.execute<GetUserByEmailQuery, UserDE>(
+      new GetUserByEmailQuery(command.email),
+    );
 
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');

@@ -5,16 +5,22 @@ import { CustomError } from '../errors/custom.error';
 import { ErrorCode } from '../errors/error-code-enum';
 
 @Injectable()
-export class CustomValidationPipe<T = unknown> implements PipeTransform<
-  unknown,
-  Promise<T | unknown>
-> {
-  async transform(value: unknown, { metatype }: ArgumentMetadata): Promise<T | unknown> {
+export class CustomValidationPipe<T = unknown> implements PipeTransform<unknown, Promise<T>> {
+  async transform(value: unknown, { metatype }: ArgumentMetadata): Promise<T> {
     if (!metatype || !this.toValidate(metatype)) {
-      return value;
+      return value as T;
     }
 
-    const object = plainToInstance(metatype, value) as unknown as object;
+    if (value === undefined || value === null) {
+      throw new CustomError({
+        code: ErrorCode.validation_error,
+        message: 'Validation failed',
+        statusCode: 400,
+        details: [{ field: 'body', errors: ['Request payload must not be empty'] }],
+      });
+    }
+
+    const object = plainToInstance(metatype, value) as object;
 
     const errors = await validate(object, {
       whitelist: true,
@@ -24,14 +30,15 @@ export class CustomValidationPipe<T = unknown> implements PipeTransform<
     if (errors.length > 0) {
       const details = this.formatErrors(errors);
 
-      new CustomError({
+      throw new CustomError({
         code: ErrorCode.validation_error,
         message: 'Validation failed',
         statusCode: 400,
         details,
       });
     }
-    return object;
+
+    return object as T;
   }
 
   private formatErrors(errors: ValidationError[]): Array<{ field: string; errors: string[] }> {
@@ -58,14 +65,8 @@ export class CustomValidationPipe<T = unknown> implements PipeTransform<
     return formatted;
   }
 
-  private toValidate(metatype: new (...args: unknown[]) => unknown): boolean {
-    const types: Array<new (...args: unknown[]) => unknown> = [
-      String,
-      Boolean,
-      Number,
-      Array,
-      Object,
-    ];
+  private toValidate(metatype: ArgumentMetadata['metatype']): boolean {
+    const types: Array<ArgumentMetadata['metatype']> = [String, Boolean, Number, Array, Object];
     return !types.includes(metatype);
   }
 }

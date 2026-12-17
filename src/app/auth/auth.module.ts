@@ -6,30 +6,28 @@ import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CommonModule } from '../../common/common.module';
 import { UsersModule } from '../users/users.module';
-import { CreateEmailVerificationTokenHandler } from './application/commands/create-email-verification-token/create-email-verification-token.handler';
 import { LoginUserHandler } from './application/commands/login-user/login-user.handler';
 import { LogoutUserHandler } from './application/commands/logout-user/logout-user.handler';
 import { RefreshTokensHandler } from './application/commands/refresh-token/refresh-tokens.handler';
 import { VerifyAndActivateUserHandler } from './application/commands/verify-and-activate-user/verify-and-activate-user.handler';
 import { GetCurrentUserHandler } from './application/queries/get-current-user.ts/get-current-user.handler';
-import { EmailVerificationTokenPort } from './domain/ports/email-verification-token.port';
 import { RefreshTokenRepositoryPort } from './domain/ports/refresh-token-repository.port';
 import { TokenServicePort } from './domain/ports/token-service.port';
 import { AuthController } from './infrastructure/http/auth.controller';
-import { TypeOrmEmailVerificationTokenRepository } from './infrastructure/persistence/email-verification-token.repository';
-import { EmailVerificationTokenOrmEntity } from './infrastructure/persistence/orm/email-verification-token.orm-entity';
 import { RefreshTokenOrmEntity } from './infrastructure/persistence/orm/refresh-token.orm-entity';
 import { TypeOrmRefreshTokenRepository } from './infrastructure/persistence/typeorm-refresh-token.repository';
 import { JwtTokenService } from './infrastructure/security/jwt-token-service';
 import { JwtStrategy } from './infrastructure/strategies/jwt.strategy';
-
+import { VerificationTokenModule } from '../verification-token/verification-token.module';
+import { ForgotPasswordHandler } from './application/commands/forgot-password/forgot-password.handler';
 @Module({
   imports: [
     ConfigModule,
     CqrsModule,
     forwardRef(() => UsersModule),
     CommonModule,
-    TypeOrmModule.forFeature([RefreshTokenOrmEntity, EmailVerificationTokenOrmEntity]),
+    VerificationTokenModule,
+    TypeOrmModule.forFeature([RefreshTokenOrmEntity]),
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       imports: [ConfigModule],
@@ -50,12 +48,8 @@ import { JwtStrategy } from './infrastructure/strategies/jwt.strategy';
     LogoutUserHandler,
     GetCurrentUserHandler,
     TypeOrmRefreshTokenRepository,
-    CreateEmailVerificationTokenHandler,
     VerifyAndActivateUserHandler,
-    {
-      provide: EmailVerificationTokenPort,
-      useClass: TypeOrmEmailVerificationTokenRepository,
-    },
+    ForgotPasswordHandler,
     {
       provide: RefreshTokenRepositoryPort,
       useClass: TypeOrmRefreshTokenRepository,
@@ -65,6 +59,6 @@ import { JwtStrategy } from './infrastructure/strategies/jwt.strategy';
       useClass: JwtTokenService,
     },
   ],
-  exports: [EmailVerificationTokenPort, JwtModule, PassportModule],
+  exports: [JwtModule, PassportModule],
 })
 export class AuthModule {}

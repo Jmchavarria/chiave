@@ -14,10 +14,12 @@ export class TypeOrmUserRepository implements UserRepositoryPort {
   ) {}
 
   async findByEmail(email: string): Promise<UserDE | null> {
+    const normalizedEmail = email.trim().toLowerCase();
+
     const user = await this.repository
       .createQueryBuilder('user')
       .addSelect('user.passwordHash')
-      .where('user.email = :email', { email })
+      .where('user.email = :email', { email: normalizedEmail })
       .getOne();
 
     return user ? UserMapper.toDomain(user) : null;
@@ -37,7 +39,7 @@ export class TypeOrmUserRepository implements UserRepositoryPort {
 
     const savedEntity = await this.repository.save(userEntity);
 
-    return UserMapper.toReconstituite(savedEntity);
+    return UserMapper.toDomain(savedEntity);
   }
 
   async findById(id: number): Promise<UserDE | null> {
@@ -45,7 +47,7 @@ export class TypeOrmUserRepository implements UserRepositoryPort {
       where: { id },
     });
 
-    return user ? UserMapper.toReconstituite(user) : null;
+    return user ? UserMapper.toDomain(user) : null;
   }
 
   async delete(userId: number): Promise<void> {

@@ -60,6 +60,8 @@ export class TypeOrmVaultRepository implements VaultRepositoryPort {
       privateKey: input.privateKey,
       fingerPrint: input.fingerPrint,
       isArchived: input.isArchived,
+      updatedAt: input.updatedAt,
+      deletedAt: input.deletedAt ?? null,
     });
 
     const savedEntity = await this.repository.save(vault);
@@ -117,6 +119,7 @@ export class TypeOrmVaultRepository implements VaultRepositoryPort {
 
   async findById(id: number, userId: number): Promise<VaultDE | null> {
     const entity = await this.repository.findOne({
+      withDeleted: true,
       where: { id, userId },
     });
 
@@ -137,6 +140,7 @@ export class TypeOrmVaultRepository implements VaultRepositoryPort {
   async findTrashByUserId(userId: number): Promise<VaultDE[]> {
     const ormEntities = await this.repository.find({
       where: { userId, deletedAt: Not(IsNull()) },
+      withDeleted: true,
       order: { updatedAt: 'DESC' },
     });
     return ormEntities.map((entity) => VaultMapper.toDomain(entity));

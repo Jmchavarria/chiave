@@ -160,5 +160,5 @@ export class VaultItemsOrmEntity {
   updatedAt: Date;
 
   @DeleteDateColumn({ name: 'deleted_at', nullable: true })
-  deletedAt?: Date;
+  deletedAt: Date | null;
 }

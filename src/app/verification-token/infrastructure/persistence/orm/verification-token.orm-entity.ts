@@ -8,13 +8,14 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { UserOrmEntity } from '../../../../users/infrastructure/persistence/user.orm-entity';
+import { VerificationTokenPurposeEnum } from '../../../domain/enums/verification-token-purpose.enum';
 
-@Entity({ name: 'email_verification_tokens' })
-@Index('UQ_email_verification_tokens_token_hash', ['tokenHash'], {
+@Entity({ name: 'verification_tokens' })
+@Index('UQ_verification_tokens_token_hash', ['tokenHash'], {
   unique: true,
 })
-@Index('IDX_email_verification_tokens_user_id', ['userId'])
-export class EmailVerificationTokenOrmEntity {
+@Index('IDX_verification_tokens_user_id', ['userId'])
+export class VerificationTokenOrmEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -27,6 +28,13 @@ export class EmailVerificationTokenOrmEntity {
 
   @Column({ name: 'token_hash', type: 'varchar', length: 255 })
   tokenHash: string;
+
+  @Column({
+    name: 'purpose',
+    type: 'enum',
+    enum: VerificationTokenPurposeEnum,
+  })
+  purpose: VerificationTokenPurposeEnum;
 
   @Column({ name: 'expires_at', type: 'timestamptz' })
   expiresAt: Date;

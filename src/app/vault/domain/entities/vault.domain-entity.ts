@@ -118,6 +118,7 @@ export class VaultDE implements IVaultItems {
 
   public unarchive(userId: number): void {
     this.validateOwner(userId, 'unarchive');
+    this.deletedAt = null;
     this.isArchived = false;
     this.updatedAt = new Date();
   }

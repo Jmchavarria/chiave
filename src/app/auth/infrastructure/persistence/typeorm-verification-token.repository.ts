@@ -1,46 +1,51 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, IsNull, Repository } from 'typeorm';
-import { EmailVerificationTokenOrmEntity } from './orm/email-verification-token.orm-entity';
+import { DataSource, Repository } from 'typeorm';
 import { UserOrmEntity } from '../../../users/infrastructure/persistence/user.orm-entity';
+import { VerificationTokenMapper } from '../mappers/verification-token.mapper';
+import { VerificationTokenDE } from '../../../verification-token/domain/entities/verification-token.doman-entity';
 import {
-  EmailVerificationTokenPort,
+  VerificationTokenPort,
   SaveEmailTokenVerficationProps,
-} from '../../domain/ports/email-verification-token.port';
-import { EmailVerificationTokenDE } from '../../domain/entities/email-verification-token.doman-entity';
-import { EmailVerificationTokenMapper } from '../mappers/email-verification-token.mapper';
+} from '../../../verification-token/domain/ports/verification-token.port';
+import { VerificationTokenOrmEntity } from '../../../verification-token/infrastructure/persistence/orm/verification-token.orm-entity';
+import { VerificationTokenPurposeEnum } from '../../../verification-token/domain/enums/verification-token-purpose.enum';
 
 @Injectable()
-export class TypeOrmEmailVerificationTokenRepository implements EmailVerificationTokenPort {
+export class TypeOrmVerificationTokenRepository implements VerificationTokenPort {
   constructor(
-    @InjectRepository(EmailVerificationTokenOrmEntity)
-    private readonly repository: Repository<EmailVerificationTokenOrmEntity>,
+    @InjectRepository(VerificationTokenOrmEntity)
+    private readonly repository: Repository<VerificationTokenOrmEntity>,
     private readonly dataSource: DataSource,
   ) {}
 
-  async save(input: SaveEmailTokenVerficationProps): Promise<void> {
+  async create(input: SaveEmailTokenVerficationProps): Promise<void> {
     await this.repository.save(input);
   }
 
-  async findByUser(userId: number): Promise<EmailVerificationTokenDE | null> {
+  async findByTokenHash(
+    tokenHash: string,
+    purpose: VerificationTokenPurposeEnum,
+  ): Promise<VerificationTokenDE | null> {
     const token = await this.repository.findOne({
       where: {
-        userId,
-        usedAt: IsNull(),
+        tokenHash,
+        purpose,
       },
     });
 
-    return token ? EmailVerificationTokenMapper.toDomain(token) : null;
+    return token ? VerificationTokenMapper.toDomain(token) : null;
   }
+
   async verifyAndActivateUser(userId: number): Promise<void> {
     await this.dataSource.transaction(async (manager) => {
-      const tokenRepository = manager.getRepository(EmailVerificationTokenOrmEntity);
+      const tokenRepository = manager.getRepository(VerificationTokenOrmEntity);
 
       const userRepository = manager.getRepository(UserOrmEntity);
 
       const result = await tokenRepository
         .createQueryBuilder()
-        .update(EmailVerificationTokenOrmEntity)
+        .update(VerificationTokenOrmEntity)
         .set({
           usedAt: () => 'CURRENT_TIMESTAMP',
         })

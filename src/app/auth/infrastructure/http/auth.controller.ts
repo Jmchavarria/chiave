@@ -24,6 +24,9 @@ import { UserDE } from '../../../users/domain/entities/user.domain-entity';
 import { verifyAndActivateUserCommand } from '../../application/commands/verify-and-activate-user/verify-and-activate-user.command';
 import type { Response } from 'express';
 import { CurrentUser } from '../../decorators/curren-user.decorator';
+import { ForgotPasswordCommand } from '../../application/commands/forgot-password/forgot-password.command';
+import { ForgotPasswordHttpDto } from './dto/forgot-password.http-dto';
+import { Logger } from '@nestjs/common';
 
 @Controller('auth')
 export class AuthController {
@@ -31,7 +34,7 @@ export class AuthController {
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
   ) {}
-
+  private readonly logger = new Logger(AuthController.name);
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
@@ -111,7 +114,10 @@ export class AuthController {
       try {
         await this.commandBus.execute(new LogoutUserCommand(refreshToken));
       } catch (error) {
-        console.error('No se pudo revocar el token en la BD durante el logout:', error);
+        this.logger.error(
+          'No se pudo revocar el token en la BD durante el logout',
+          error instanceof Error ? error.stack : String(error),
+        );
       }
     }
 
@@ -132,5 +138,11 @@ export class AuthController {
   @Post('verify-email')
   async verifyEmail(@Query('userId') userId: number, @Query('token') token: string): Promise<void> {
     await this.commandBus.execute(new verifyAndActivateUserCommand(userId, token));
+  }
+
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  async forgotPassword(@Body() input: ForgotPasswordHttpDto): Promise<{ message: string }> {
+    return this.commandBus.execute(new ForgotPasswordCommand(input.email));
   }
 }

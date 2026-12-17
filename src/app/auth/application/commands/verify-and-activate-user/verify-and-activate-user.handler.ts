@@ -1,10 +1,10 @@
-import { BadRequestException } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { CustomError } from '../../../../../common/errors/custom.error';
 import { ErrorCode } from '../../../../../common/errors/error-code-enum';
-import { PasswordHasherPort } from '../../../../users/domain/ports/password-hasher.port';
-import { EmailVerificationTokenPort } from '../../../domain/ports/email-verification-token.port';
 import { verifyAndActivateUserCommand } from './verify-and-activate-user.command';
+import { VerificationTokenPort } from '../../../../verification-token/domain/ports/verification-token.port';
+import { TokenHasherPort } from '../../../../verification-token/domain/ports/token-hasher.port';
+import { VerificationTokenPurposeEnum } from '../../../../verification-token/domain/enums/verification-token-purpose.enum';
 
 @CommandHandler(verifyAndActivateUserCommand)
 export class VerifyAndActivateUserHandler implements ICommandHandler<
@@ -12,33 +12,32 @@ export class VerifyAndActivateUserHandler implements ICommandHandler<
   void
 > {
   constructor(
-    private readonly repository: EmailVerificationTokenPort,
-    private readonly passwordHasherPort: PasswordHasherPort,
+    private readonly verificationTokenPort: VerificationTokenPort,
+    private readonly tokenHasherPort: TokenHasherPort,
   ) {}
 
   async execute(command: verifyAndActivateUserCommand): Promise<void> {
-    if (!command.token || !command.userId) {
-      throw new BadRequestException('El ID y el token son obligatorios');
+    if (!command.token) {
+      throw new CustomError({
+        message: 'El token de verificación es obligatorio.',
+        code: ErrorCode.invalid_verification_email,
+      });
     }
 
-    const tokenByUser = await this.repository.findByUser(command.userId);
+    const tokenHash = this.tokenHasherPort.hash(command.token);
 
-    if (!tokenByUser) {
+    const verificationToken = await this.verificationTokenPort.findByTokenHash(
+      tokenHash,
+      VerificationTokenPurposeEnum.EMAIL_VERIFICATION,
+    );
+
+    if (!verificationToken?.isValidFor(VerificationTokenPurposeEnum.EMAIL_VERIFICATION)) {
       throw new CustomError({
         message: 'El token de verificación es inválido, expiró o ya fue utilizado.',
         code: ErrorCode.invalid_verification_email,
       });
     }
 
-    const isValid = await this.passwordHasherPort.verify(command.token, tokenByUser.tokenHash);
-
-    if (!isValid) {
-      throw new CustomError({
-        message: 'El token de verificación es inválido, expiró o ya fue utilizado.',
-        code: ErrorCode.invalid_verification_email,
-      });
-    }
-
-    await this.repository.verifyAndActivateUser(command.userId);
+    await this.verificationTokenPort.verifyAndActivateUser(command.userId);
   }
 }

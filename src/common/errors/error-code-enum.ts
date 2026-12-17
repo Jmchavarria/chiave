@@ -15,8 +15,9 @@ export enum ErrorCode {
   password_mismatch = 1015,
   user_not_found = 1016,
   invalid_verification_email = 1017,
-  verification_email_does_not_exist = 1018,
+  verification_token_does_not_exist = 1018,
   folder_not_found = 1019,
   folder_already_exist = 1020,
   vault_not_found = 1021,
+  configuration_error = 1022,
 }

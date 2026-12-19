@@ -1,13 +1,13 @@
 import { HttpStatus } from '@nestjs/common';
-import type { ErrorCode } from './error-code-enum';
+import type { ErrorCodeEnum } from './error-code-enum';
 interface CustomErrorParams {
-  code: ErrorCode;
+  code: ErrorCodeEnum;
   message: string;
   statusCode?: HttpStatus;
   details?: unknown;
 }
 export class CustomError extends Error {
-  public readonly code: ErrorCode;
+  public readonly code: ErrorCodeEnum;
   public readonly statusCode: HttpStatus;
   public readonly details?: unknown;
 

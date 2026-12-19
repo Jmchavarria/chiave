@@ -3,7 +3,7 @@ import { UpdateVaultCommand } from './update-vault.command';
 import { VaultDE } from '../../../domain/entities/vault.domain-entity';
 import { VaultRepositoryPort } from '../../../domain/ports/vault-repository.port';
 import { CustomError } from '../../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../../common/errors/error-code-enum';
 
 @CommandHandler(UpdateVaultCommand)
 export class UpdateVaultHandler implements ICommandHandler<UpdateVaultCommand, VaultDE> {
@@ -16,7 +16,7 @@ export class UpdateVaultHandler implements ICommandHandler<UpdateVaultCommand, V
 
     if (!existingItem)
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'error',
       });
 

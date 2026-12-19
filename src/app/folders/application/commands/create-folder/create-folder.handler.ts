@@ -3,7 +3,7 @@ import { CreateFolderCommand } from './create-folder.command';
 import { FolderDE } from '../../../domain/entities/folder.domain-entity';
 import { FolderRepositoryPort } from '../../../domain/ports/folder-repository.port';
 import { CustomError } from '../../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../../common/errors/error-code-enum';
 
 @CommandHandler(CreateFolderCommand)
 export class CreateFolderHandler implements ICommandHandler<CreateFolderCommand, FolderDE> {
@@ -18,7 +18,7 @@ export class CreateFolderHandler implements ICommandHandler<CreateFolderCommand,
     const existingFolder = await this.repository.findByNameAndUser(name, userId);
     if (existingFolder) {
       throw new CustomError({
-        code: ErrorCode.folder_already_exist,
+        code: ErrorCodeEnum.folder_already_exist,
         message: `You already have a folder registered with the name  "${name}"`,
       });
     }

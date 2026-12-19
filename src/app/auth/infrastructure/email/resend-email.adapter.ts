@@ -3,7 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { Resend } from 'resend';
 import { EmailServicePort } from '../../../../common/email/ports/email-service.port';
 import { CustomError } from '../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../common/errors/error-code-enum';
+import { VerificationTokenPurposeEnum } from '../../../verification-token/domain/enums/verification-token-purpose.enum';
 
 @Injectable()
 export class ResendEmailAdapter implements EmailServicePort {
@@ -24,19 +25,20 @@ export class ResendEmailAdapter implements EmailServicePort {
     name: string;
     token: string;
     userId: number;
+    purpose: VerificationTokenPurposeEnum;
   }): Promise<void> {
     const from = this.configService.get<string>('RESEND_FROM_EMAIL');
 
     if (!from) {
       throw new CustomError({
-        code: ErrorCode.internal_server_error,
+        code: ErrorCodeEnum.internal_server_error,
         message: 'RESEND_FROM_EMAIL is not configured',
       });
     }
 
     const frontendUrl = this.configService.getOrThrow<string>('FRONTEND_URL').replace(/\/+$/, '');
 
-    const verificationUrl = `${frontendUrl}/auth/verify-email?id=${encodeURIComponent(params.userId)}&token=${encodeURIComponent(params.token)}`;
+    const verificationUrl = `${frontendUrl}/auth/verify-email?id=${encodeURIComponent(params.userId)}&token=${encodeURIComponent(params.token)}&purpose=${encodeURIComponent(params.purpose)}`;
 
     const result = await this.resend.emails.send({
       from,

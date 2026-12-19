@@ -2,7 +2,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { DeleteFolderCommand } from './delete-folder.command';
 import { FolderRepositoryPort } from '../../../domain/ports/folder-repository.port';
 import { CustomError } from '../../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../../common/errors/error-code-enum';
 
 @CommandHandler(DeleteFolderCommand)
 export class DeleteFolderHandler implements ICommandHandler<DeleteFolderCommand, void> {
@@ -14,14 +14,14 @@ export class DeleteFolderHandler implements ICommandHandler<DeleteFolderCommand,
     const folder = await this.repository.findById(id);
     if (!folder) {
       throw new CustomError({
-        code: ErrorCode.folder_not_found,
+        code: ErrorCodeEnum.folder_not_found,
         message: 'Folder not found',
       });
     }
 
     if (folder.userId !== userId) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'You do not have permission to access this folder',
       });
     }

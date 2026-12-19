@@ -1,18 +1,21 @@
-import { CommandBus, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { CommandBus, CommandHandler, ICommandHandler, QueryBus } from '@nestjs/cqrs';
 import { ForgotPasswordCommand } from './forgot-password.command';
 import { CreateVerificationTokenCommand } from '../../../../verification-token/application/commands/create-verification-token/create-verification-token.command';
-import { UserRepositoryPort } from '../../../../users/domain/ports/user-repository.port';
 import { VerificationTokenPurposeEnum } from '../../../../verification-token/domain/enums/verification-token-purpose.enum';
+import { FindUserByEmailQuery } from '../../../../users/application/queries/find-user-by-email/find-user-by-email.query';
+import { UserDE } from '../../../../users/domain/entities/user.domain-entity';
 
 @CommandHandler(ForgotPasswordCommand)
 export class ForgotPasswordHandler implements ICommandHandler<ForgotPasswordCommand> {
   constructor(
-    private readonly userRepositoryPort: UserRepositoryPort,
     private readonly commandBus: CommandBus,
+    private readonly querybus: QueryBus,
   ) {}
 
   async execute(command: ForgotPasswordCommand): Promise<{ message: string }> {
-    const user = await this.userRepositoryPort.findByEmail(command.email);
+    const user = await this.querybus.execute<FindUserByEmailQuery, UserDE>(
+      new FindUserByEmailQuery(command.email),
+    );
 
     if (user) {
       await this.commandBus.execute(

@@ -1,5 +1,5 @@
 import { CustomError } from '../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../common/errors/error-code-enum';
 import { VerificationTokenPurposeEnum } from '../enums/verification-token-purpose.enum';
 
 interface CreateVerificationTokenProps {
@@ -43,41 +43,40 @@ export class VerificationTokenDE {
     return new Date(this._createdAt);
   }
 
-  // Factory method
   public static create(params: CreateVerificationTokenProps): VerificationTokenDE {
     const now = params.createdAt ?? new Date();
 
     if (!Number.isInteger(params.userId) || params.userId <= 0) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'A valid user ID is required.',
       });
     }
 
     if (!params.tokenHash?.trim()) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'Token hash is required.',
       });
     }
 
     if (!Object.values(VerificationTokenPurposeEnum).includes(params.purpose)) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'A valid token purpose is required.',
       });
     }
 
     if (!Number.isFinite(params.ttlMinutes) || params.ttlMinutes <= 0) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'A valid token expiration time is required.',
       });
     }
 
     if (Number.isNaN(now.getTime())) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'A valid creation date is required.',
       });
     }
@@ -95,11 +94,10 @@ export class VerificationTokenDE {
     );
   }
 
-  // Reconstitution
   public static reconstitute(params: ReconstituteVerificationTokenProps): VerificationTokenDE {
     if (!Number.isInteger(params.id) || params.id <= 0) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'A valid token ID is required.',
       });
     }
@@ -111,7 +109,7 @@ export class VerificationTokenDE {
       !Object.values(VerificationTokenPurposeEnum).includes(params.purpose)
     ) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'Invalid verification token data.',
       });
     }
@@ -122,7 +120,7 @@ export class VerificationTokenDE {
       (params.usedAt !== null && Number.isNaN(params.usedAt.getTime()))
     ) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'Invalid verification token dates.',
       });
     }
@@ -138,7 +136,6 @@ export class VerificationTokenDE {
     );
   }
 
-  // Domain behavior
   public isExpired(now: Date = new Date()): boolean {
     return now >= this._expiresAt;
   }
@@ -158,14 +155,14 @@ export class VerificationTokenDE {
   public markAsUsed(now: Date = new Date()): VerificationTokenDE {
     if (this.isUsed()) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'Verification token has already been used.',
       });
     }
 
     if (this.isExpired(now)) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'Verification token has expired.',
       });
     }

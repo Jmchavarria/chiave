@@ -8,9 +8,21 @@ export class VerificationTokenMapper {
       userId: entity.userId,
       tokenHash: entity.tokenHash,
       purpose: entity.purpose,
-      expiresAt: entity.expiresAt,
-      usedAt: entity.usedAt,
-      createdAt: entity.createdAt,
+      expiresAt: new Date(entity.expiresAt),
+      usedAt: entity.usedAt ? new Date(entity.usedAt) : null,
+      createdAt: new Date(entity.createdAt),
     });
+  }
+
+  static toPersistence(token: VerificationTokenDE): Partial<VerificationTokenOrmEntity> {
+    return {
+      ...(token.id !== null ? { id: token.id } : {}),
+      userId: token.userId,
+      tokenHash: token.tokenHash,
+      purpose: token.purpose,
+      expiresAt: token.expiresAt,
+      usedAt: token.usedAt,
+      createdAt: token.createdAt,
+    };
   }
 }

@@ -2,7 +2,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { DeleteVaultCommand } from './delete-vault.command';
 import { VaultRepositoryPort } from '../../../domain/ports/vault-repository.port';
 import { CustomError } from '../../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../../common/errors/error-code-enum';
 
 @CommandHandler(DeleteVaultCommand)
 export class DeleteVaultHandler implements ICommandHandler<DeleteVaultCommand, void> {
@@ -14,7 +14,7 @@ export class DeleteVaultHandler implements ICommandHandler<DeleteVaultCommand, v
     const vault = await this.repository.findById(id, userId);
     if (!vault) {
       throw new CustomError({
-        code: ErrorCode.vault_not_found,
+        code: ErrorCodeEnum.vault_not_found,
         message: 'Vault item not found',
       });
     }

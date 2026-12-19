@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { CustomError } from '../../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../../common/errors/error-code-enum';
 import { FolderDE } from '../../../domain/entities/folder.domain-entity';
 import { FolderRepositoryPort } from '../../../domain/ports/folder-repository.port';
 import { RestoreFolderCommand } from './restore-folder.command';
@@ -15,7 +15,7 @@ export class RestoreFolderHandler implements ICommandHandler<RestoreFolderComman
     const folder = await this.repository.findById(id);
     if (!folder) {
       throw new CustomError({
-        code: ErrorCode.folder_not_found,
+        code: ErrorCodeEnum.folder_not_found,
         message: 'Folder not found',
       });
     }

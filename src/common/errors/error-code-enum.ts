@@ -1,4 +1,4 @@
-export enum ErrorCode {
+export enum ErrorCodeEnum {
   register_not_found = 1001,
   record_id_undefined = 1002,
   validation_error = 1004,

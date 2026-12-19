@@ -9,7 +9,7 @@ import {
 import { Request, Response } from 'express';
 import { QueryFailedError } from 'typeorm';
 import { CustomError } from '../errors/custom.error';
-import { ErrorCode } from '../errors/error-code-enum';
+import { ErrorCodeEnum } from '../errors/error-code-enum';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
@@ -44,7 +44,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       response.status(HttpStatus.BAD_REQUEST).json({
         success: false,
         error: {
-          code: ErrorCode.database_error,
+          code: ErrorCodeEnum.database_error,
           message: 'Database operation failed',
         },
         path: request.url,
@@ -64,7 +64,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       response.status(status).json({
         success: false,
         error: {
-          code: normalizedResponse.code ?? ErrorCode.internal_server_error,
+          code: normalizedResponse.code ?? ErrorCodeEnum.internal_server_error,
           message:
             typeof normalizedResponse.message === 'string'
               ? normalizedResponse.message
@@ -80,7 +80,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
       success: false,
       error: {
-        code: ErrorCode.internal_server_error,
+        code: ErrorCodeEnum.internal_server_error,
         message: error.message || 'Internal server error',
       },
       path: request.url,

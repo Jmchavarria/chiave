@@ -2,7 +2,7 @@ import { PipeTransform, ArgumentMetadata, Injectable } from '@nestjs/common';
 import { validate, ValidationError } from 'class-validator';
 import { plainToInstance } from 'class-transformer';
 import { CustomError } from '../errors/custom.error';
-import { ErrorCode } from '../errors/error-code-enum';
+import { ErrorCodeEnum } from '../errors/error-code-enum';
 
 @Injectable()
 export class CustomValidationPipe<T = unknown> implements PipeTransform<unknown, Promise<T>> {
@@ -13,7 +13,7 @@ export class CustomValidationPipe<T = unknown> implements PipeTransform<unknown,
 
     if (value === undefined || value === null) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'Validation failed',
         statusCode: 400,
         details: [{ field: 'body', errors: ['Request payload must not be empty'] }],
@@ -31,7 +31,7 @@ export class CustomValidationPipe<T = unknown> implements PipeTransform<unknown,
       const details = this.formatErrors(errors);
 
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'Validation failed',
         statusCode: 400,
         details,

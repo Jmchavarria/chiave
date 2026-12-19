@@ -3,7 +3,7 @@ import { RestoreVaultCommand } from './restore-vault.command';
 import { VaultRepositoryPort } from '../../../domain/ports/vault-repository.port';
 import { VaultDE } from '../../../domain/entities/vault.domain-entity';
 import { CustomError } from '../../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../../common/errors/error-code-enum';
 
 @CommandHandler(RestoreVaultCommand)
 export class RestoreVaultHandler implements ICommandHandler<RestoreVaultCommand, VaultDE> {
@@ -15,7 +15,7 @@ export class RestoreVaultHandler implements ICommandHandler<RestoreVaultCommand,
     const vault = await this.repository.findById(id, userId);
     if (!vault) {
       throw new CustomError({
-        code: ErrorCode.vault_not_found,
+        code: ErrorCodeEnum.vault_not_found,
         message: 'Vault item not found',
       });
     }

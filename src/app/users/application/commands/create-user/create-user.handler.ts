@@ -4,7 +4,7 @@ import { UserDE } from '../../../domain/entities/user.domain-entity';
 import { UserRepositoryPort } from '../../../domain/ports/user-repository.port';
 import { PasswordHasherPort } from '../../../domain/ports/password-hasher.port';
 import { CustomError } from '../../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../../common/errors/error-code-enum';
 import { CreateVerificationTokenCommand } from '../../../../verification-token/application/commands/create-verification-token/create-verification-token.command';
 import { VerificationTokenPurposeEnum } from '../../../../verification-token/domain/enums/verification-token-purpose.enum';
 
@@ -21,7 +21,7 @@ export class CreateUserHandler implements ICommandHandler<CreateUserCommand, Use
 
     if (existingUser) {
       throw new CustomError({
-        code: ErrorCode.user_already_exist,
+        code: ErrorCodeEnum.user_already_exist,
         message: 'user_already_exist',
       });
     }

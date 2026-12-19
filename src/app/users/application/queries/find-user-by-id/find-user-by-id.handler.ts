@@ -3,7 +3,7 @@ import { FindUserByIdQuery } from './find-user-by-id.query';
 import { UserDE } from '../../../domain/entities/user.domain-entity';
 import { UserRepositoryPort } from '../../../domain/ports/user-repository.port';
 import { CustomError } from '../../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../../common/errors/error-code-enum';
 
 @QueryHandler(FindUserByIdQuery)
 export class FindUserByIdHandler implements IQueryHandler<FindUserByIdQuery, UserDE> {
@@ -14,7 +14,7 @@ export class FindUserByIdHandler implements IQueryHandler<FindUserByIdQuery, Use
 
     if (!user)
       throw new CustomError({
-        code: ErrorCode.user_not_found,
+        code: ErrorCodeEnum.user_not_found,
         message: 'User not found',
       });
 

@@ -1,5 +1,5 @@
 import { CustomError } from '../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../common/errors/error-code-enum';
 import type { IUser } from '../interfaces/user.interface';
 import type { UserStatusType } from '../types/user-status.type';
 
@@ -21,13 +21,13 @@ export class UserDE {
     if (props.id !== undefined && (!Number.isInteger(props.id) || props.id <= 0)) {
       throw new CustomError({
         message: 'The user identifier must be a positive integer.',
-        code: ErrorCode.database_error,
+        code: ErrorCodeEnum.database_error,
       });
     }
     if (!props.name?.trim()) {
       throw new CustomError({
         message: 'The user name is required.',
-        code: ErrorCode.database_error,
+        code: ErrorCodeEnum.database_error,
       });
     }
 
@@ -36,14 +36,14 @@ export class UserDE {
     if (name.length < 2 || name.length > 100) {
       throw new CustomError({
         message: 'The name must be between 2 and 100 characters long.',
-        code: ErrorCode.database_error,
+        code: ErrorCodeEnum.database_error,
       });
     }
 
     if (!props.email?.trim()) {
       throw new CustomError({
         message: 'The email address is required.',
-        code: ErrorCode.database_error,
+        code: ErrorCodeEnum.database_error,
       });
     }
 
@@ -52,21 +52,21 @@ export class UserDE {
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       throw new CustomError({
         message: 'The email address is not valid.',
-        code: ErrorCode.database_error,
+        code: ErrorCodeEnum.database_error,
       });
     }
 
     if (!props.passwordHash?.trim()) {
       throw new CustomError({
         message: 'The password hash is required.',
-        code: ErrorCode.database_error,
+        code: ErrorCodeEnum.database_error,
       });
     }
 
     if (props.passwordHash.length > 255) {
       throw new CustomError({
         message: 'The password hash cannot exceed 255 characters.',
-        code: ErrorCode.database_error,
+        code: ErrorCodeEnum.database_error,
       });
     }
 
@@ -75,7 +75,7 @@ export class UserDE {
     if (!validStatuses.includes(props.status)) {
       throw new CustomError({
         message: 'The user status is not valid.',
-        code: ErrorCode.database_error,
+        code: ErrorCodeEnum.database_error,
       });
     }
 
@@ -85,14 +85,14 @@ export class UserDE {
     ) {
       throw new CustomError({
         message: 'The verification date is not valid.',
-        code: ErrorCode.database_error,
+        code: ErrorCodeEnum.database_error,
       });
     }
 
     if (props.status === 'ACTIVE' && props.emailVerifiedAt === null) {
       throw new CustomError({
         message: 'A user must verify their email before becoming active.',
-        code: ErrorCode.database_error,
+        code: ErrorCodeEnum.database_error,
       });
     }
 

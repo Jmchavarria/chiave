@@ -1,5 +1,5 @@
 import { CustomError } from '../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../common/errors/error-code-enum';
 import { VaultItemEnumType } from '../../types/vault-item-type.enum';
 import type { IVaultItems } from '../interfaces/vault.interface';
 import type { CreateVaultProps, UpdateVaultProps } from '../ports/vault-repository.port';
@@ -62,14 +62,14 @@ export class VaultDE implements IVaultItems {
   public validateOwner(userId: number, action = 'access'): void {
     if (!Number.isInteger(userId) || userId <= 0) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'A valid user ID is required.',
       });
     }
 
     if (this.userId !== userId) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: `You do not have permission to ${action} this vault item.`,
       });
     }
@@ -78,21 +78,21 @@ export class VaultDE implements IVaultItems {
   public static create(props: CreateVaultProps): VaultDE {
     if (!Number.isInteger(props.userId) || props.userId <= 0) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'A valid user ID is required to register a vault item.',
       });
     }
 
     if (!Object.values(VaultItemEnumType).includes(props.type)) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'A valid item type is required.',
       });
     }
 
     if (!props.title?.trim()) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'Title is required for a vault item.',
       });
     }
@@ -141,7 +141,7 @@ export class VaultDE implements IVaultItems {
     if (props.title !== undefined) {
       if (!props.title.trim()) {
         throw new CustomError({
-          code: ErrorCode.validation_error,
+          code: ErrorCodeEnum.validation_error,
           message: 'Title cannot be empty.',
         });
       }
@@ -151,7 +151,7 @@ export class VaultDE implements IVaultItems {
 
     if (props.type !== undefined && !Object.values(VaultItemEnumType).includes(props.type)) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'A valid item type is required.',
       });
     }
@@ -161,7 +161,7 @@ export class VaultDE implements IVaultItems {
       (!Number.isInteger(props.folderId) || props.folderId <= 0)
     ) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'Folder ID must be a positive integer.',
       });
     }

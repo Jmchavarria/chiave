@@ -2,12 +2,11 @@ import { UnauthorizedException } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { createHash, randomUUID } from 'node:crypto';
 import { LoginUserCommand } from './login-user.command';
-import { UserRepositoryPort } from '../../../../users/domain/ports/user-repository.port';
 import { PasswordHasherPort } from '../../../../users/domain/ports/password-hasher.port';
 import { TokenServicePort } from '../../../domain/ports/token-service.port';
 import { RefreshTokenRepositoryPort } from '../../../domain/ports/refresh-token-repository.port';
 import { QueryBus } from '@nestjs/cqrs';
-import { GetUserByEmailQuery } from '../../../../users/application/queries/find-user-by-email/find-user-by-email.query';
+import { FindUserByEmailQuery } from '../../../../users/application/queries/find-user-by-email/find-user-by-email.query';
 import { UserDE } from '../../../../users/domain/entities/user.domain-entity';
 
 export interface LoginUserResult {
@@ -32,8 +31,8 @@ export class LoginUserHandler implements ICommandHandler<LoginUserCommand, Login
   ) {}
 
   async execute(command: LoginUserCommand): Promise<LoginUserResult> {
-    const user = await this.queryBus.execute<GetUserByEmailQuery, UserDE>(
-      new GetUserByEmailQuery(command.email),
+    const user = await this.queryBus.execute<FindUserByEmailQuery, UserDE>(
+      new FindUserByEmailQuery(command.email),
     );
 
     if (!user) {

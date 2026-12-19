@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { CustomError } from '../../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../../common/errors/error-code-enum';
 import { VaultRepositoryPort } from '../../../../vault/domain/ports/vault-repository.port';
 import { FolderDE } from '../../../domain/entities/folder.domain-entity';
 import { FolderRepositoryPort } from '../../../domain/ports/folder-repository.port';
@@ -19,7 +19,7 @@ export class ArchiveFolderHandler implements ICommandHandler<ArchiveFolderComman
     const folder = await this.folderRepository.findById(id);
     if (!folder) {
       throw new CustomError({
-        code: ErrorCode.folder_not_found,
+        code: ErrorCodeEnum.folder_not_found,
         message: 'Folder not found',
       });
     }

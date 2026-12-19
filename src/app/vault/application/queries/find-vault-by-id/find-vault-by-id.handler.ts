@@ -3,7 +3,7 @@ import { FindVaultByIdQuery } from './find-vault-by-id.query';
 import { VaultRepositoryPort } from '../../../domain/ports/vault-repository.port';
 import { VaultDE } from '../../../domain/entities/vault.domain-entity';
 import { CustomError } from '../../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../../common/errors/error-code-enum';
 
 @QueryHandler(FindVaultByIdQuery)
 export class FindVaultByIdHandler implements IQueryHandler<FindVaultByIdQuery, VaultDE> {
@@ -14,7 +14,7 @@ export class FindVaultByIdHandler implements IQueryHandler<FindVaultByIdQuery, V
 
     if (!vault)
       throw new CustomError({
-        code: ErrorCode.register_not_found,
+        code: ErrorCodeEnum.register_not_found,
         message: 'The vault item does not exist or does not belong to the user',
         statusCode: 404,
       });

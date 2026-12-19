@@ -41,6 +41,7 @@ export class CreateVerificationTokenHandler implements ICommandHandler<
       to: command.email,
       token,
       userId: command.userId,
+      purpose: command.purpose,
     });
   }
 }

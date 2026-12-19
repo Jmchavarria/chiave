@@ -2,14 +2,11 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { UserOrmEntity } from '../../../users/infrastructure/persistence/user.orm-entity';
-import { VerificationTokenMapper } from '../mappers/verification-token.mapper';
 import { VerificationTokenDE } from '../../../verification-token/domain/entities/verification-token.doman-entity';
-import {
-  VerificationTokenPort,
-  SaveEmailTokenVerficationProps,
-} from '../../../verification-token/domain/ports/verification-token.port';
+import { VerificationTokenPort } from '../../../verification-token/domain/ports/verification-token.port';
 import { VerificationTokenOrmEntity } from '../../../verification-token/infrastructure/persistence/orm/verification-token.orm-entity';
 import { VerificationTokenPurposeEnum } from '../../../verification-token/domain/enums/verification-token-purpose.enum';
+import { VerificationTokenMapper } from '../mappers/verification-token.mapper';
 
 @Injectable()
 export class TypeOrmVerificationTokenRepository implements VerificationTokenPort {
@@ -19,8 +16,11 @@ export class TypeOrmVerificationTokenRepository implements VerificationTokenPort
     private readonly dataSource: DataSource,
   ) {}
 
-  async create(input: SaveEmailTokenVerficationProps): Promise<void> {
-    await this.repository.save(input);
+  async create(input: VerificationTokenDE): Promise<void> {
+    const persistenceData = VerificationTokenMapper.toPersistence(input);
+    const ormEntity = this.repository.create(persistenceData);
+
+    await this.repository.save(ormEntity);
   }
 
   async findByTokenHash(

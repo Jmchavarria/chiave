@@ -4,7 +4,7 @@ import { VaultDE } from '../../../domain/entities/vault.domain-entity';
 import { VaultRepositoryPort } from '../../../domain/ports/vault-repository.port';
 import { FindVaultByUserIdQuery } from './find-vault-by-user-id.query';
 import { CustomError } from '../../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../../common/errors/error-code-enum';
 
 @QueryHandler(FindVaultByUserIdQuery)
 export class FindVaultByUserIdHandler implements ICommandHandler<
@@ -16,7 +16,7 @@ export class FindVaultByUserIdHandler implements ICommandHandler<
   execute(query: FindVaultByUserIdQuery): Promise<Pagination<VaultDE[]>> {
     if (!query.userId)
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'userId not provide',
       });
 

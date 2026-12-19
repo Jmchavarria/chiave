@@ -1,5 +1,5 @@
 import { CustomError } from '../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../common/errors/error-code-enum';
 import type { IFolder } from '../interfaces/folder.interface';
 import type { CreateFolderProps, UpdateFolderProps } from '../ports/folder-repository.port';
 
@@ -19,7 +19,7 @@ export class FolderDE {
   private validateOwner(userId: number, action = 'access'): void {
     if (this.userId !== userId) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: `You do not have permission to ${action} this folder`,
       });
     }
@@ -59,14 +59,14 @@ export class FolderDE {
   static create(props: CreateFolderProps): FolderDE {
     if (!props.name || props.name.trim() === '') {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'The folder name is required',
       });
     }
 
     if (!props.userId) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'The User ID is required',
       });
     }

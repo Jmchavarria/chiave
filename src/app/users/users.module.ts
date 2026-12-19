@@ -8,7 +8,7 @@ import { CreateUserHandler } from './application/commands/create-user/create-use
 import { PasswordHasherPort } from './domain/ports/password-hasher.port';
 import { Argon2PasswordHasher } from './infrastructure/hashing/argon2-password-hasher';
 import { UsersController } from './infrastructure/http/users.controller';
-import { GetUserByEmailHandler } from './application/queries/find-user-by-email/find-user-by-email.handler';
+import { FindUserByEmailHandler } from './application/queries/find-user-by-email/find-user-by-email.handler';
 import { FindUserByIdHandler } from './application/queries/find-user-by-id/find-user-by-id.handler';
 import { DeleteUserHandler } from './application/commands/delete-user/delete-user.handler';
 import { AuthModule } from '../auth/auth.module';
@@ -18,9 +18,9 @@ import { AuthModule } from '../auth/auth.module';
   controllers: [UsersController],
   providers: [
     CreateUserHandler,
-    GetUserByEmailHandler,
     FindUserByIdHandler,
     DeleteUserHandler,
+    FindUserByEmailHandler,
     {
       provide: PasswordHasherPort,
       useClass: Argon2PasswordHasher,

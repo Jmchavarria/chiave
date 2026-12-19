@@ -3,7 +3,7 @@ import { FolderRepositoryPort } from '../../../domain/ports/folder-repository.po
 import { FolderDE } from '../../../domain/entities/folder.domain-entity';
 import { FindFolderByIdQuery } from './find-folder-by-id-query';
 import { CustomError } from '../../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../../common/errors/error-code-enum';
 
 @QueryHandler(FindFolderByIdQuery)
 export class FindFolderByIdHandler implements IQueryHandler<FindFolderByIdQuery, FolderDE> {
@@ -14,14 +14,14 @@ export class FindFolderByIdHandler implements IQueryHandler<FindFolderByIdQuery,
 
     if (!folder) {
       throw new CustomError({
-        code: ErrorCode.folder_not_found,
+        code: ErrorCodeEnum.folder_not_found,
         message: 'Folder not found',
       });
     }
 
     if (folder.userId !== query.userId) {
       throw new CustomError({
-        code: ErrorCode.validation_error,
+        code: ErrorCodeEnum.validation_error,
         message: 'You do not have permission to access this folder',
       });
     }

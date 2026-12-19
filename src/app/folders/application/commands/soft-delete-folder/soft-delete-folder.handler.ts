@@ -1,7 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { SoftDeleteFolderCommand } from './soft-delete-folder.command';
 import { CustomError } from '../../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../../common/errors/error-code-enum';
 import { FolderDE } from '../../../domain/entities/folder.domain-entity';
 import { FolderRepositoryPort } from '../../../domain/ports/folder-repository.port';
 
@@ -15,7 +15,7 @@ export class SoftDeleteFolderHandler implements ICommandHandler<SoftDeleteFolder
     const folder = await this.folderRepository.findById(id);
     if (!folder) {
       throw new CustomError({
-        code: ErrorCode.folder_not_found,
+        code: ErrorCodeEnum.folder_not_found,
         message: 'Folder not found',
       });
     }

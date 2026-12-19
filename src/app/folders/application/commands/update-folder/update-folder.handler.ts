@@ -3,7 +3,7 @@ import { UpdateFolderCommand } from './update-folder.command';
 import { FolderDE } from '../../../domain/entities/folder.domain-entity';
 import { FolderRepositoryPort } from '../../../domain/ports/folder-repository.port';
 import { CustomError } from '../../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../../common/errors/error-code-enum';
 
 @CommandHandler(UpdateFolderCommand)
 export class UpdateFolderHandler implements ICommandHandler<UpdateFolderCommand, FolderDE> {
@@ -16,7 +16,7 @@ export class UpdateFolderHandler implements ICommandHandler<UpdateFolderCommand,
 
     if (!folder) {
       throw new CustomError({
-        code: ErrorCode.folder_not_found,
+        code: ErrorCodeEnum.folder_not_found,
         message: 'Folder not found',
       });
     }
@@ -25,7 +25,7 @@ export class UpdateFolderHandler implements ICommandHandler<UpdateFolderCommand,
       const existingFolder = await this.repository.findByNameAndUser(input.name, userId);
       if (existingFolder) {
         throw new CustomError({
-          code: ErrorCode.folder_already_exist,
+          code: ErrorCodeEnum.folder_already_exist,
           message: `You already have a folder registered with the name "${input.name}"`,
         });
       }

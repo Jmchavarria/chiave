@@ -1,7 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { DeleteUserCommand } from './delete-user.command';
 import { CustomError } from '../../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../../common/errors/error-code-enum';
 import { UserRepositoryPort } from '../../../domain/ports/user-repository.port';
 import { PasswordHasherPort } from '../../../domain/ports/password-hasher.port';
 import { UnauthorizedException } from '@nestjs/common';
@@ -20,7 +20,7 @@ export class DeleteUserHandler implements ICommandHandler<DeleteUserCommand, voi
 
     if (!user) {
       throw new CustomError({
-        code: ErrorCode.user_not_found,
+        code: ErrorCodeEnum.user_not_found,
         message: 'User not found',
       });
     }

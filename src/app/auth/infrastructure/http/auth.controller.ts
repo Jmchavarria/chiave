@@ -5,7 +5,6 @@ import {
   HttpCode,
   HttpStatus,
   Post,
-  Query,
   Req,
   Res,
   UnauthorizedException,
@@ -27,6 +26,7 @@ import { CurrentUser } from '../../decorators/curren-user.decorator';
 import { ForgotPasswordCommand } from '../../application/commands/forgot-password/forgot-password.command';
 import { ForgotPasswordHttpDto } from './dto/forgot-password.http-dto';
 import { Logger } from '@nestjs/common';
+import { VerifyEmailHttpDto } from './dto/verify-email.http-dto';
 
 @Controller('auth')
 export class AuthController {
@@ -136,8 +136,11 @@ export class AuthController {
   }
 
   @Post('verify-email')
-  async verifyEmail(@Query('userId') userId: number, @Query('token') token: string): Promise<void> {
-    await this.commandBus.execute(new verifyAndActivateUserCommand(userId, token));
+  @HttpCode(HttpStatus.OK)
+  async verifyEmail(@Body() dto: VerifyEmailHttpDto): Promise<void> {
+    await this.commandBus.execute(
+      new verifyAndActivateUserCommand(dto.userId, dto.token, dto.purpose),
+    );
   }
 
   @Post('forgot-password')

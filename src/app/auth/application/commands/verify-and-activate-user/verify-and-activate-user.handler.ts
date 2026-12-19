@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { CustomError } from '../../../../../common/errors/custom.error';
-import { ErrorCode } from '../../../../../common/errors/error-code-enum';
+import { ErrorCodeEnum } from '../../../../../common/errors/error-code-enum';
 import { verifyAndActivateUserCommand } from './verify-and-activate-user.command';
 import { VerificationTokenPort } from '../../../../verification-token/domain/ports/verification-token.port';
 import { TokenHasherPort } from '../../../../verification-token/domain/ports/token-hasher.port';
@@ -20,7 +20,7 @@ export class VerifyAndActivateUserHandler implements ICommandHandler<
     if (!command.token) {
       throw new CustomError({
         message: 'El token de verificación es obligatorio.',
-        code: ErrorCode.invalid_verification_email,
+        code: ErrorCodeEnum.invalid_verification_email,
       });
     }
 
@@ -28,16 +28,36 @@ export class VerifyAndActivateUserHandler implements ICommandHandler<
 
     const verificationToken = await this.verificationTokenPort.findByTokenHash(
       tokenHash,
-      VerificationTokenPurposeEnum.EMAIL_VERIFICATION,
+      command.purpose,
     );
 
-    if (!verificationToken?.isValidFor(VerificationTokenPurposeEnum.EMAIL_VERIFICATION)) {
+    if (!verificationToken) {
       throw new CustomError({
-        message: 'El token de verificación es inválido, expiró o ya fue utilizado.',
-        code: ErrorCode.invalid_verification_email,
+        code: ErrorCodeEnum.invalid_verification_email,
+        message: 'No existe verification token',
+        statusCode: 404,
       });
     }
 
-    await this.verificationTokenPort.verifyAndActivateUser(command.userId);
+    console.log(typeof command.userId);
+    console.log('DE LA CONSULTA', typeof verificationToken.userId);
+
+    if (verificationToken.userId !== command.userId) {
+      throw new CustomError({
+        message: 'El token de verificación no corresponde al usuario.',
+        code: ErrorCodeEnum.invalid_verification_email,
+      });
+    }
+
+    if (!verificationToken.isValidFor(command.purpose)) {
+      throw new CustomError({
+        message: 'El token de verificación es inválido, expiró o ya fue utilizado.',
+        code: ErrorCodeEnum.invalid_verification_email,
+      });
+    }
+
+    if (command.purpose === VerificationTokenPurposeEnum.EMAIL_VERIFICATION) {
+      await this.verificationTokenPort.verifyAndActivateUser(command.userId);
+    }
   }
 }

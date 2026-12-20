@@ -7,9 +7,10 @@ import { Sha256TokenHasherService } from './infrastructure/services/sha256-token
 import { VerificationTokenOrmEntity } from './infrastructure/persistence/orm/verification-token.orm-entity';
 import { CreateVerificationTokenHandler } from './application/commands/create-verification-token/create-verification-token.handler';
 import { FindVerificationTokenHandler } from './application/queries/find-verification-token/find-verification-token.handler';
+import { CqrsModule } from '@nestjs/cqrs';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([VerificationTokenOrmEntity])],
+  imports: [TypeOrmModule.forFeature([VerificationTokenOrmEntity]), CqrsModule],
   providers: [
     CreateVerificationTokenHandler,
     FindVerificationTokenHandler,

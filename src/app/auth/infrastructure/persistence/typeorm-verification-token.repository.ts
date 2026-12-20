@@ -73,4 +73,20 @@ export class TypeOrmVerificationTokenRepository implements VerificationTokenPort
       }
     });
   }
+
+  async invalidateActiveTokens(
+    userId: number,
+    purpose: VerificationTokenPurposeEnum,
+  ): Promise<void> {
+    await this.repository
+      .createQueryBuilder()
+      .update(VerificationTokenOrmEntity)
+      .set({ usedAt: () => 'CURRENT_TIMESTAMP' })
+      .where('user_id= :userId', { userId })
+      .andWhere('purpose =:purpose', {
+        purpose,
+      })
+      .andWhere('used_at IS NULL')
+      .execute();
+  }
 }

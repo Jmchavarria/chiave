@@ -6,6 +6,37 @@ import { CustomError } from '../../../../common/errors/custom.error';
 import { ErrorCodeEnum } from '../../../../common/errors/error-code-enum';
 import { VerificationTokenPurposeEnum } from '../../../verification-token/domain/enums/verification-token-purpose.enum';
 
+interface EmailTemplateCopy {
+  subject: string;
+  heading: string;
+  intro: string;
+  ctaLabel: string;
+  footerNote: string;
+}
+
+const DEFAULT_TTL_MINUTES_BY_PURPOSE: Record<VerificationTokenPurposeEnum, number> = {
+  [VerificationTokenPurposeEnum.EMAIL_VERIFICATION]: 1440,
+  [VerificationTokenPurposeEnum.PASSWORD_RESET]: 15,
+};
+
+const EMAIL_TEMPLATES_BY_PURPOSE: Record<VerificationTokenPurposeEnum, EmailTemplateCopy> = {
+  [VerificationTokenPurposeEnum.EMAIL_VERIFICATION]: {
+    subject: 'Verifica tu cuenta de Chiave',
+    heading: '¡Bienvenido a Chiave!',
+    intro: 'Para verificar tu correo electrónico, haz clic en el siguiente enlace:',
+    ctaLabel: 'Verificar mi correo',
+    footerNote: 'Si no creaste esta cuenta, puedes ignorar este mensaje.',
+  },
+  [VerificationTokenPurposeEnum.PASSWORD_RESET]: {
+    subject: 'Restablece tu contraseña de Chiave',
+    heading: 'Solicitud de cambio de contraseña',
+    intro:
+      'Recibimos una solicitud para restablecer tu contraseña. Haz clic en el siguiente enlace:',
+    ctaLabel: 'Restablecer contraseña',
+    footerNote: 'Si no solicitaste este cambio, puedes ignorar este mensaje.',
+  },
+};
+
 @Injectable()
 export class ResendEmailAdapter implements EmailServicePort {
   private readonly resend: Resend;
@@ -26,6 +57,7 @@ export class ResendEmailAdapter implements EmailServicePort {
     token: string;
     userId: number;
     purpose: VerificationTokenPurposeEnum;
+    copy?: Partial<EmailTemplateCopy>;
   }): Promise<void> {
     const from = this.configService.get<string>('RESEND_FROM_EMAIL');
 
@@ -36,33 +68,64 @@ export class ResendEmailAdapter implements EmailServicePort {
       });
     }
 
-    const frontendUrl = this.configService.getOrThrow<string>('FRONTEND_URL').replace(/\/+$/, '');
+    const frontendUrl = this.configService.getOrThrow<string>('FRONTEND_URL');
 
-    const verificationUrl = `${frontendUrl}/auth/verify-email?id=${encodeURIComponent(params.userId)}&token=${encodeURIComponent(params.token)}&purpose=${encodeURIComponent(params.purpose)}`;
+    const baseTemplate = EMAIL_TEMPLATES_BY_PURPOSE[params.purpose];
+    if (!baseTemplate) {
+      throw new CustomError({
+        code: ErrorCodeEnum.validation_error,
+        message: `Unsupported verification token purpose: ${params.purpose}`,
+      });
+    }
+
+    const template: EmailTemplateCopy = {
+      ...baseTemplate,
+      ...params.copy,
+    };
+
+    const envTtl = Number(this.configService.get<number>('VERIFICATION_TOKEN_TTL_MINUTES'));
+    const ttlMinutes =
+      Number.isFinite(envTtl) && envTtl > 0
+        ? envTtl
+        : DEFAULT_TTL_MINUTES_BY_PURPOSE[params.purpose];
+
+    const verificationUrl =
+      `${frontendUrl}/auth/verify-email` +
+      `?userId=${encodeURIComponent(params.userId)}` +
+      `&token=${encodeURIComponent(params.token)}` +
+      `&purpose=${encodeURIComponent(params.purpose)}`;
+
+    const safeName = this.escapeHtml(params.name);
+    const safeHeading = this.escapeHtml(template.heading);
+    const safeIntro = this.escapeHtml(template.intro);
+    const safeCtaLabel = this.escapeHtml(template.ctaLabel);
+    const safeFooterNote = this.escapeHtml(template.footerNote);
+    const safeUrl = this.escapeHtml(verificationUrl);
 
     const result = await this.resend.emails.send({
       from,
       to: params.to,
-      subject: 'Verifica tu cuenta de Chiave',
+      subject: template.subject,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 560px; margin: auto;">
-          <h1>¡Bienvenido a Chiave!</h1>
-          <p>Hola ${this.escapeHtml(params.name)},</p>
-          <p>Para verificar tu correo electrónico, haz clic en el siguiente enlace:</p>
+          <h1>${safeHeading}</h1>
+          <p>Hola ${safeName},</p>
+          <p>${safeIntro}</p>
           <p>
-            <a href="${this.escapeHtml(verificationUrl)}">
-              Verificar mi correo
+            <a href="${safeUrl}">
+              ${safeCtaLabel}
             </a>
           </p>
-          <p>Este enlace caduca en 30 minutos.</p>
-          <p>Si no creaste esta cuenta, puedes ignorar este mensaje.</p>
+          <p>Este enlace caduca en ${ttlMinutes} minutos.</p>
+          <p>${safeFooterNote}</p>
         </div>
       `,
       text: [
         `Hola ${params.name},`,
-        'Verifica tu cuenta de Chiave usando este enlace:',
+        template.intro,
         verificationUrl,
-        'Este enlace caduca en 30 minutos.',
+        `Este enlace caduca en ${ttlMinutes} minutos.`,
+        template.footerNote,
       ].join('\n\n'),
     });
 

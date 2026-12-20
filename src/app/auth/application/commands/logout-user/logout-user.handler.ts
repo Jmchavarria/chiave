@@ -25,25 +25,25 @@ export class LogoutUserHandler implements ICommandHandler<LogoutUserCommand, voi
     }
 
     if (
-      Number.isInteger(payload.sub) ||
+      !Number.isInteger(payload.sub) ||
       payload.sub <= 0 ||
       typeof payload.jti !== 'string' ||
       !payload.jti
     ) {
-      throw new UnauthorizedException('Refresh token inválido');
+      throw new UnauthorizedException('Invalid update token');
     }
 
     const session = await this.refreshTokenRepository.findByJti(payload.jti);
 
-    if (
-      !session ||
-      session.userId !== payload.sub ||
-      session.revokedAt !== null ||
-      session.expiresAt.getTime() <= Date.now()
-    ) {
-      throw new UnauthorizedException('La sesión no es válida');
+    if (session?.userId !== payload.sub) {
+      throw new UnauthorizedException('The session is invalid');
     }
 
-    await this.refreshTokenRepository.revoke(payload.jti);
+    if (session.revokedAt !== null || session.expiresAt.getTime() <= Date.now()) {
+      throw new UnauthorizedException('The session is invalid');
+    }
+
+    const revoke = await this.refreshTokenRepository.revoke(payload.jti);
+    if (!revoke) return;
   }
 }

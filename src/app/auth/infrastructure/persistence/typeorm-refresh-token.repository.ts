@@ -61,6 +61,8 @@ export class TypeOrmRefreshTokenRepository implements RefreshTokenRepositoryPort
       { revokedAt: new Date() },
     );
 
-    return result.affected === 1;
+    // Usar (result.affected ?? 0) > 0 evita falsos negativos si algún driver devuelve undefined en vez de 1.
+
+    return (result.affected ?? 0) > 0;
   }
 }

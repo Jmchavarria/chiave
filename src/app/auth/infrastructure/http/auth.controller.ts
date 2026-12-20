@@ -27,6 +27,7 @@ import { ForgotPasswordCommand } from '../../application/commands/forgot-passwor
 import { ForgotPasswordHttpDto } from './dto/forgot-password.http-dto';
 import { Logger } from '@nestjs/common';
 import { VerifyEmailHttpDto } from './dto/verify-email.http-dto';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
@@ -145,6 +146,7 @@ export class AuthController {
 
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 3, ttl: 60_000 } })
   async forgotPassword(@Body() input: ForgotPasswordHttpDto): Promise<{ message: string }> {
     return this.commandBus.execute(new ForgotPasswordCommand(input.email));
   }

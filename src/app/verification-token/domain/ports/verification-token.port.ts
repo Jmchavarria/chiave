@@ -8,9 +8,15 @@ export interface SaveEmailTokenVerficationProps {
 }
 export abstract class VerificationTokenPort {
   abstract create(input: SaveEmailTokenVerficationProps): Promise<void>;
+
   abstract findByTokenHash(
     tokenHash: string,
     purpose: VerificationTokenPurposeEnum,
   ): Promise<VerificationTokenDE | null>;
   abstract verifyAndActivateUser(userId: number): Promise<void>;
+
+  abstract invalidateActiveTokens(
+    userId: number,
+    purpose: VerificationTokenPurposeEnum,
+  ): Promise<void>;
 }

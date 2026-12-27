@@ -14,4 +14,6 @@ export abstract class RefreshTokenRepositoryPort {
   abstract rotate(currentJti: string, nextSession: RefreshTokenSession): Promise<boolean>;
 
   abstract revoke(jti: string): Promise<boolean>;
+
+  abstract revokeAllByUserId(userId: number): Promise<void>;
 }

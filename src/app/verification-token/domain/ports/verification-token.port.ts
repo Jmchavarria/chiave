@@ -13,10 +13,13 @@ export abstract class VerificationTokenPort {
     tokenHash: string,
     purpose: VerificationTokenPurposeEnum,
   ): Promise<VerificationTokenDE | null>;
+
   abstract verifyAndActivateUser(userId: number): Promise<void>;
 
   abstract invalidateActiveTokens(
     userId: number,
     purpose: VerificationTokenPurposeEnum,
   ): Promise<void>;
+
+  abstract markAsUsed(id: number, purpose: VerificationTokenPurposeEnum): Promise<boolean>;
 }

@@ -1,19 +1,25 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, IsNull, Repository } from 'typeorm';
+import { DataSource, IsNull } from 'typeorm';
+
 import {
   RefreshTokenRepositoryPort,
   RefreshTokenSession,
 } from '../../domain/ports/refresh-token-repository.port';
 import { RefreshTokenOrmEntity } from './orm/refresh-token.orm-entity';
+import { TypeOrmTransactionContext } from '../../../../common/infrastructure/persistence/typeorm/typeorm-transaction-context';
 
 @Injectable()
 export class TypeOrmRefreshTokenRepository implements RefreshTokenRepositoryPort {
   constructor(
-    @InjectRepository(RefreshTokenOrmEntity)
-    private readonly repository: Repository<RefreshTokenOrmEntity>,
+    private readonly transactionContext: TypeOrmTransactionContext,
     private readonly dataSource: DataSource,
   ) {}
+
+  private get repository() {
+    const manager = this.transactionContext.getManager(this.dataSource.manager);
+
+    return manager.getRepository(RefreshTokenOrmEntity);
+  }
 
   async create(session: RefreshTokenSession): Promise<void> {
     await this.repository.save(this.repository.create(session));
@@ -38,21 +44,18 @@ export class TypeOrmRefreshTokenRepository implements RefreshTokenRepositoryPort
   }
 
   async rotate(currentJti: string, nextSession: RefreshTokenSession): Promise<boolean> {
-    return this.dataSource.transaction(async (manager) => {
-      const result = await manager.update(
-        RefreshTokenOrmEntity,
-        { jti: currentJti, revokedAt: IsNull() },
-        { revokedAt: new Date() },
-      );
+    const result = await this.repository.update(
+      { jti: currentJti, revokedAt: IsNull() },
+      { revokedAt: new Date() },
+    );
 
-      if (result.affected !== 1) {
-        return false;
-      }
+    if (result.affected !== 1) {
+      return false;
+    }
 
-      await manager.save(manager.create(RefreshTokenOrmEntity, nextSession));
+    await this.create(nextSession);
 
-      return true;
-    });
+    return true;
   }
 
   async revoke(jti: string): Promise<boolean> {
@@ -61,8 +64,10 @@ export class TypeOrmRefreshTokenRepository implements RefreshTokenRepositoryPort
       { revokedAt: new Date() },
     );
 
-    // Usar (result.affected ?? 0) > 0 evita falsos negativos si algún driver devuelve undefined en vez de 1.
-
     return (result.affected ?? 0) > 0;
+  }
+
+  async revokeAllByUserId(userId: number): Promise<void> {
+    await this.repository.update({ userId, revokedAt: IsNull() }, { revokedAt: new Date() });
   }
 }

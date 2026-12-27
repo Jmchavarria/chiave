@@ -20,6 +20,7 @@ import { JwtTokenService } from './infrastructure/security/jwt-token-service';
 import { JwtStrategy } from './infrastructure/strategies/jwt.strategy';
 import { VerificationTokenModule } from '../verification-token/verification-token.module';
 import { ForgotPasswordHandler } from './application/commands/forgot-password/forgot-password.handler';
+import { ResetPasswordHandler } from './application/commands/reset-password/reset-password.handler';
 @Module({
   imports: [
     ConfigModule,
@@ -50,6 +51,7 @@ import { ForgotPasswordHandler } from './application/commands/forgot-password/fo
     TypeOrmRefreshTokenRepository,
     VerifyAndActivateUserHandler,
     ForgotPasswordHandler,
+    ResetPasswordHandler,
     {
       provide: RefreshTokenRepositoryPort,
       useClass: TypeOrmRefreshTokenRepository,

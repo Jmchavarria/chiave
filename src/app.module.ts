@@ -7,6 +7,8 @@ import { VaultModule } from './app/vault/vault.module';
 import { FolderModule } from './app/folders/folder.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { PersistenceModule } from './common/infrastructure/persistence/persistence.module';
+import { CommonModule } from './common/common.module';
 
 @Module({
   imports: [
@@ -28,6 +30,8 @@ import { APP_GUARD } from '@nestjs/core';
     AuthModule,
     VaultModule,
     FolderModule,
+    CommonModule,
+    PersistenceModule,
   ],
   controllers: [],
   providers: [

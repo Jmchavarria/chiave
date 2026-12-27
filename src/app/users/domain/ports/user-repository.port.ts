@@ -5,4 +5,5 @@ export abstract class UserRepositoryPort {
   abstract findById(id: number): Promise<UserDE | null>;
   abstract save(user: UserDE): Promise<UserDE>;
   abstract delete(id: number): Promise<void>;
+  abstract updatePassword(id: number, newPass: string): Promise<boolean>;
 }

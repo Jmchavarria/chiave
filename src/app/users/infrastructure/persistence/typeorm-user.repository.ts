@@ -1,17 +1,23 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
 import { UserRepositoryPort } from '../../domain/ports/user-repository.port';
 import { UserDE } from '../../domain/entities/user.domain-entity';
 import { UserOrmEntity } from './user.orm-entity';
 import { UserMapper } from '../mappers/user.mapper';
-import type { Repository } from 'typeorm';
+import { TypeOrmTransactionContext } from '../../../../common/infrastructure/persistence/typeorm/typeorm-transaction-context';
 
 @Injectable()
 export class TypeOrmUserRepository implements UserRepositoryPort {
   constructor(
-    @InjectRepository(UserOrmEntity)
-    private readonly repository: Repository<UserOrmEntity>,
+    private readonly dataSource: DataSource,
+    private readonly transactionContext: TypeOrmTransactionContext,
   ) {}
+
+  private get repository() {
+    const manager = this.transactionContext.getManager(this.dataSource.manager);
+
+    return manager.getRepository(UserOrmEntity);
+  }
 
   async findByEmail(email: string): Promise<UserDE | null> {
     const normalizedEmail = email.trim().toLowerCase();
@@ -52,5 +58,11 @@ export class TypeOrmUserRepository implements UserRepositoryPort {
 
   async delete(userId: number): Promise<void> {
     await this.repository.delete({ id: userId });
+  }
+
+  async updatePassword(userId: number, passwordHash: string): Promise<boolean> {
+    const result = await this.repository.update({ id: userId }, { passwordHash });
+
+    return (result.affected ?? 0) > 0;
   }
 }

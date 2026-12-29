@@ -7,7 +7,6 @@ import { ConfigService } from '@nestjs/config';
 import { TokenHasherPort } from '../../../domain/ports/token-hasher.port';
 import { VerificationTokenDE } from '../../../domain/entities/verification-token.doman-entity';
 import { CommandBus } from '@nestjs/cqrs';
-import { InvalidateActiveTokensCommand } from '../invalidate-active-tokens/invalidate-active-tokens.handler';
 @CommandHandler(CreateVerificationTokenCommand)
 export class CreateVerificationTokenHandler implements ICommandHandler<
   CreateVerificationTokenCommand,
@@ -38,9 +37,7 @@ export class CreateVerificationTokenHandler implements ICommandHandler<
       }),
     );
 
-    await this.commandBus.execute(
-      new InvalidateActiveTokensCommand(command.userId, command.purpose),
-    );
+    await this.verificationTokenPort.invalidateActiveTokens(command.userId, command.purpose);
 
     await this.emailService.sendVerificationEmail({
       name: command.name,

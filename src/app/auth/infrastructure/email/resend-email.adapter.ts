@@ -2,40 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Resend } from 'resend';
 import { EmailServicePort } from '../../../../common/email/ports/email-service.port';
+import {
+  EmailTemplateCopy,
+  EMAIL_TEMPLATES_BY_PURPOSE,
+  DEFAULT_TTL_MINUTES_BY_PURPOSE,
+} from '../../../../common/email/templates/verification-email.templates';
 import { CustomError } from '../../../../common/errors/custom.error';
 import { ErrorCodeEnum } from '../../../../common/errors/error-code-enum';
 import { VerificationTokenPurposeEnum } from '../../../verification-token/domain/enums/verification-token-purpose.enum';
-
-interface EmailTemplateCopy {
-  subject: string;
-  heading: string;
-  intro: string;
-  ctaLabel: string;
-  footerNote: string;
-}
-
-const DEFAULT_TTL_MINUTES_BY_PURPOSE: Record<VerificationTokenPurposeEnum, number> = {
-  [VerificationTokenPurposeEnum.EMAIL_VERIFICATION]: 1440,
-  [VerificationTokenPurposeEnum.PASSWORD_RESET]: 15,
-};
-
-const EMAIL_TEMPLATES_BY_PURPOSE: Record<VerificationTokenPurposeEnum, EmailTemplateCopy> = {
-  [VerificationTokenPurposeEnum.EMAIL_VERIFICATION]: {
-    subject: 'Verifica tu cuenta de Chiave',
-    heading: '¡Bienvenido a Chiave!',
-    intro: 'Para verificar tu correo electrónico, haz clic en el siguiente enlace:',
-    ctaLabel: 'Verificar mi correo',
-    footerNote: 'Si no creaste esta cuenta, puedes ignorar este mensaje.',
-  },
-  [VerificationTokenPurposeEnum.PASSWORD_RESET]: {
-    subject: 'Restablece tu contraseña de Chiave',
-    heading: 'Solicitud de cambio de contraseña',
-    intro:
-      'Recibimos una solicitud para restablecer tu contraseña. Haz clic en el siguiente enlace:',
-    ctaLabel: 'Restablecer contraseña',
-    footerNote: 'Si no solicitaste este cambio, puedes ignorar este mensaje.',
-  },
-};
 
 @Injectable()
 export class ResendEmailAdapter implements EmailServicePort {
@@ -68,7 +42,7 @@ export class ResendEmailAdapter implements EmailServicePort {
       });
     }
 
-    const frontendUrl = this.configService.getOrThrow<string>('FRONTEND_URL');
+    const frontendUrl = this.configService.getOrThrow<string>('FRONTEND_URL').replace(/\/+$/, '');
 
     const baseTemplate = EMAIL_TEMPLATES_BY_PURPOSE[params.purpose];
     if (!baseTemplate) {
@@ -83,9 +57,10 @@ export class ResendEmailAdapter implements EmailServicePort {
       ...params.copy,
     };
 
-    const envTtl = Number(this.configService.get<number>('VERIFICATION_TOKEN_TTL_MINUTES'));
+    const rawEnvTtl = this.configService.get<string>('VERIFICATION_TOKEN_TTL_MINUTES');
+    const envTtl = Number(rawEnvTtl);
     const ttlMinutes =
-      Number.isFinite(envTtl) && envTtl > 0
+      rawEnvTtl !== undefined && Number.isFinite(envTtl) && envTtl > 0
         ? envTtl
         : DEFAULT_TTL_MINUTES_BY_PURPOSE[params.purpose];
 
@@ -101,23 +76,36 @@ export class ResendEmailAdapter implements EmailServicePort {
     const safeCtaLabel = this.escapeHtml(template.ctaLabel);
     const safeFooterNote = this.escapeHtml(template.footerNote);
     const safeUrl = this.escapeHtml(verificationUrl);
-
     const result = await this.resend.emails.send({
       from,
       to: params.to,
       subject: template.subject,
       html: `
-        <div style="font-family: Arial, sans-serif; max-width: 560px; margin: auto;">
-          <h1>${safeHeading}</h1>
-          <p>Hola ${safeName},</p>
-          <p>${safeIntro}</p>
-          <p>
-            <a href="${safeUrl}">
-              ${safeCtaLabel}
-            </a>
-          </p>
-          <p>Este enlace caduca en ${ttlMinutes} minutos.</p>
-          <p>${safeFooterNote}</p>
+        <div style="background-color:#f4f6f8;padding:32px 16px;font-family:Arial,sans-serif;">
+          <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #e5e7eb;">
+            <div style="background-color:#2563eb;padding:16px 24px;color:#ffffff;">
+              <strong style="font-size:14px;letter-spacing:0.5px;">CHIAVE</strong>
+            </div>
+            <div style="padding:24px;color:#1f2937;">
+              <h1 style="margin:0 0 12px;font-size:20px;color:#111827;">${safeHeading}</h1>
+              <p style="margin:0 0 12px;line-height:1.5;">Hola ${safeName},</p>
+              <p style="margin:0 0 20px;line-height:1.5;color:#4b5563;">${safeIntro}</p>
+              <p style="margin:0 0 20px;">
+                <a
+                  href="${safeUrl}"
+                  style="display:inline-block;background-color:#2563eb;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:bold;"
+                >
+                  ${safeCtaLabel}
+                </a>
+              </p>
+              <p style="margin:0 0 12px;font-size:13px;color:#6b7280;">
+                Este enlace caduca en ${ttlMinutes} minutos.
+              </p>
+              <p style="margin:0;font-size:12px;color:#9ca3af;border-top:1px solid #e5e7eb;padding-top:14px;">
+                ${safeFooterNote}
+              </p>
+            </div>
+          </div>
         </div>
       `,
       text: [
